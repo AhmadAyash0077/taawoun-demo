@@ -330,6 +330,12 @@ DB.players = [
 ];
 DB.players[0].note = 'تحسّن واضح في التمرير. نركز الشهر الجاي على استخدام القدم اليسرى.';
 DB.players[0].att = 'pppplpppap';
+// ---- Demo persistence: keep what the tester did on this device
+const STORE_KEY = 'taawoun-demo-v1';
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { saved = null; }
+if (saved && saved.DB) { for (const k of Object.keys(saved.DB)) DB[k] = saved.DB[k]; }
+function persist(){ try { localStorage.setItem(STORE_KEY, JSON.stringify({DB, me, tab})); } catch (e) {} }
 
 // ================= Session & navigation =================
 let me = {type:'guest'};
@@ -541,6 +547,10 @@ S.account = () => { const p = PERMS[me.type]; return `
       <ul class="perm">${p.n.map(x=>`<li><span class="${me.type==='admin'?'y':'n'}">${me.type==='admin'?'•':'✕'}</span><span>${x}</span></li>`).join('')}</ul></div>
     ${me.type==='admin' ? billingCard() + supportCard(true) : ''}
     <button class="btn btn-ghost" type="button" id="logout">تسجيل الخروج</button>
+    <div class="card"><h3 style="margin-bottom:4px">بيانات التجربة</h3>
+      <p class="label" style="margin:0 0 10px">كل اللي تسويه في التطبيق ينحفظ في هذا الجهاز بس. تقدر ترجع البيانات التجريبية لأول حالها.</p>
+      <div id="resetAsk" hidden class="err" style="margin-bottom:10px">متأكد؟ بينمسح كل اللي سويته في هذا الجهاز.</div>
+      <div class="row"><button class="btn btn-ghost" type="button" id="resetDemo">إعادة البيانات التجريبية</button><button class="btn btn-orange" type="button" id="resetYes" hidden>نعم، امسح</button></div></div>
   </section>`; };
 
 // ---- Parent
@@ -994,6 +1004,7 @@ const dataCard = () => `
 function render(){
   $('app').innerHTML = (S[tab] || S.home)();
   bind();
+  persist();
 }
 function bind(){
   const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
@@ -1019,6 +1030,8 @@ function bind(){
   $('app').querySelectorAll('[data-role-pick]').forEach(b => b.onclick = () => { const r = rolesFor(pendingLogin.phone).find(x => x.type === b.dataset.rolePick); pendingLogin = null; login(r); });
   on('otpBack','click', () => { pendingLogin = null; render(); });
   on('logout','click', () => { me = {type:'guest'}; go('home'); });
+  on('resetDemo','click', () => { $('resetAsk').hidden = false; $('resetYes').hidden = false; });
+  on('resetYes','click', () => { try { localStorage.removeItem(STORE_KEY); } catch (e) {} location.reload(); });
 
   // register
   on('regForm','submit', e => {
@@ -1328,6 +1341,7 @@ function importRows(rows){
   const t = $('toUnassigned'); if (t) t.onclick = () => { playerFilter = 'none'; go('players'); };
 }
 
+if (saved && saved.me) { me = saved.me; tab = saved.tab || TABS[me.type][0][0]; if (!TABS[me.type].some(([k]) => k === tab) && tab !== 'login') tab = TABS[me.type][0][0]; }
 renderChrome(); render();
 </script>
 
