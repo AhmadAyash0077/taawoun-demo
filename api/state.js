@@ -6,6 +6,8 @@ import crypto from 'node:crypto';
 const pinHash = (phone, pin) => crypto.createHmac('sha256', SECRET).update(phone + ':' + pin).digest('hex');
 
 const PATH = 'taawoun/state.bin';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const backoff = (n) => sleep(Math.min(200 * 2 ** n, 2000) + Math.floor(Math.random() * 150));
 const SECRET = process.env.APP_SECRET || '';
 let cache = null; // { etag, db } per warm instance
 
@@ -29,11 +31,17 @@ async function store() {
   const { get, put, BlobPreconditionFailedError } = await import('@vercel/blob');
   return {
     async read() {
-      const r = await get(PATH, { access: 'private', useCache: false, ...(cache ? { ifNoneMatch: cache.etag } : {}) });
-      if (!r) return null;
-      if (r.statusCode === 304 && cache) return cache;
-      const buf = Buffer.from(await new Response(r.stream).arrayBuffer());
-      return { etag: r.blob.etag, db: decrypt(buf, SECRET) };
+      // storage can take a moment to show a fresh write everywhere: re-read a short/garbled copy
+      let lastErr;
+      for (let i = 0; i < 5; i++) {
+        const r = await get(PATH, { access: 'private', useCache: false });
+        if (!r) return null;
+        const buf = Buffer.from(await new Response(r.stream).arrayBuffer());
+        try { if (buf.length >= 29) return { etag: r.blob.etag, db: decrypt(buf, SECRET) }; lastErr = new Error('short read ' + buf.length); }
+        catch (e) { lastErr = e; }
+        await sleep(150 * (i + 1));
+      }
+      throw lastErr;
     },
     async write(db, etag) {
       try {
@@ -108,7 +116,7 @@ export default async function handler(req, res) {
       // admin gives a coach or parent a new 6-digit code; only the hash is stored
       const target = String(body.phone || '').replace(/\D/g, '');
       if (!/^05\d{8}$/.test(target)) throw httpError(400, 'رقم جوال غير صحيح.');
-      for (let attempt = 0; attempt < 4; attempt++) {
+      for (let attempt = 0; attempt < 7; attempt++) {
         const cur = await load(s);
         const who = resolveIdentity(cur.db, phone, body.role);
         if (who.type !== 'admin') throw httpError(403, 'هذي للإدارة بس.');
@@ -120,13 +128,13 @@ export default async function handler(req, res) {
           const etag = await s.write(next, cur.etag);
           cache = { etag, db: next };
           return res.status(200).json({ phone: target, pin });
-        } catch (e) { if (!e.conflict) throw e; cache = null; }
+        } catch (e) { if (!e.conflict) throw e; cache = null; console.warn('issuePin conflict', attempt); await backoff(attempt); }
       }
-      throw httpError(409, 'حاول مرة ثانية.');
+      throw httpError(409, 'التخزين مشغول، حاول مرة ثانية بعد ثواني.');
     }
 
     if (action === 'save' || action === 'reset') {
-      for (let attempt = 0; attempt < 4; attempt++) {
+      for (let attempt = 0; attempt < 7; attempt++) {
         const cur = await load(s);
         const who = resolveIdentity(cur.db, phone, body.role);
         let next;
@@ -142,7 +150,9 @@ export default async function handler(req, res) {
           return res.status(200).json({ state: viewFor(next, who), etag });
         } catch (e) {
           if (!e.conflict) throw e;
-          cache = null; // someone saved meanwhile: re-read and re-apply
+          cache = null; // someone saved meanwhile (or storage is catching up): wait, re-read, re-apply
+          console.warn('save conflict', attempt);
+          await backoff(attempt);
         }
       }
       throw httpError(409, 'فيه تعديلات كثيرة بنفس الوقت. حاول مرة ثانية.');

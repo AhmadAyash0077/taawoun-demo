@@ -316,8 +316,14 @@ async function sync(){
     applyState(d.state, d.etag); netError = '';
     if (JSON.stringify(DB) !== before) softRender();
   } catch (e) {
-    netError = e.message;
-    await loadView(); softRender();
+    if (!e.status || e.status === 409 || e.status >= 500) {
+      // temporary problem: keep the change on this phone and try again shortly
+      netError = 'جاري الحفظ... (إذا استمرت الرسالة تأكد من الإنترنت)';
+      setTimeout(() => sync(), 2500);
+    } else {
+      netError = e.message;
+      await loadView(); softRender();
+    }
   } finally {
     syncing = false;
     if (syncAgain) { syncAgain = false; sync(); }
