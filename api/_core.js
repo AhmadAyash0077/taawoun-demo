@@ -72,7 +72,7 @@ function playerStub(db, p) {
 }
 
 export function viewFor(db, who) {
-  if (who.type === 'admin') return clone(db);
+  if (who.type === 'admin') { const all = clone(db); delete all.accounts; return all; }
   const base = { week: db.week, month: db.month, prices: db.prices, support: null,
     coaches: db.coaches.map(coachPublic), players: [], parents: {}, threads: {},
     tickets: [], payments: [], events: [], awards: [], pending: [] };

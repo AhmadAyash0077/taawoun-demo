@@ -1,6 +1,9 @@
 // Single endpoint for the shared demo: login, read my view, save my changes, reset.
 import { rolesFor, resolveIdentity, httpError, signToken, readToken, encrypt, decrypt, viewFor, applyChanges } from './_core.js';
 import seed from './_seed.js';
+import crypto from 'node:crypto';
+
+const pinHash = (phone, pin) => crypto.createHmac('sha256', SECRET).update(phone + ':' + pin).digest('hex');
 
 const PATH = 'taawoun/state.bin';
 const SECRET = process.env.APP_SECRET || '';
@@ -81,8 +84,10 @@ export default async function handler(req, res) {
       const pin = String(body.pin || '');
       slowDown(phone);
       const acc = accounts();
-      if (!acc[phone] || acc[phone] !== pin) throw httpError(401, 'رقم الجوال أو الرمز السري غير صحيح.');
       const { db } = await load(s);
+      const issued = db.accounts && db.accounts[phone];
+      const good = (acc[phone] && acc[phone] === pin) || (issued && crypto.timingSafeEqual(Buffer.from(issued), Buffer.from(pinHash(phone, pin))));
+      if (!good) throw httpError(401, 'رقم الجوال أو الرمز السري غير صحيح.');
       const roles = rolesFor(db, phone);
       if (!roles.length) throw httpError(401, 'هذا الرقم مو مسجل عند النادي.');
       tries.delete(phone);
@@ -97,6 +102,27 @@ export default async function handler(req, res) {
       const who = resolveIdentity(cur.db, phone, body.role);
       if (body.etag && body.etag === cur.etag && body.sameRole) return res.status(200).json({ unchanged: true, etag: cur.etag });
       return res.status(200).json({ state: viewFor(cur.db, who), etag: cur.etag, roles: phone ? rolesFor(cur.db, phone) : [] });
+    }
+
+    if (action === 'issuePin') {
+      // admin gives a coach or parent a new 6-digit code; only the hash is stored
+      const target = String(body.phone || '').replace(/\D/g, '');
+      if (!/^05\d{8}$/.test(target)) throw httpError(400, 'رقم جوال غير صحيح.');
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const cur = await load(s);
+        const who = resolveIdentity(cur.db, phone, body.role);
+        if (who.type !== 'admin') throw httpError(403, 'هذي للإدارة بس.');
+        if (accounts()[target]) throw httpError(400, 'هذا رقم حساب تجريبي، ورمزه ثابت.');
+        const pin = String(crypto.randomInt(100000, 1000000));
+        const next = JSON.parse(JSON.stringify(cur.db));
+        next.accounts = { ...(next.accounts || {}), [target]: pinHash(target, pin) };
+        try {
+          const etag = await s.write(next, cur.etag);
+          cache = { etag, db: next };
+          return res.status(200).json({ phone: target, pin });
+        } catch (e) { if (!e.conflict) throw e; cache = null; }
+      }
+      throw httpError(409, 'حاول مرة ثانية.');
     }
 
     if (action === 'save' || action === 'reset') {

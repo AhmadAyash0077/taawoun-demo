@@ -325,6 +325,46 @@ async function sync(){
 }
 // any tap, choice or form submit may have changed data: send it (no-op when nothing changed)
 ['click','change','submit'].forEach(ev => document.addEventListener(ev, () => setTimeout(sync, 0)));
+// a real player starts with an empty record: no invented attendance or ratings
+function newPlayer(n, age, b, cat, coach, parent, how){
+  return {id:'p' + Date.now() + Math.floor(Math.random() * 1000), n, age, b, cat, pos:'غير محدد', coach, parent, att:'',
+    skills:Object.fromEntries(SKILLS.map(k => [k, 0])), note:'', sub:{until:'—', st:'warn', label:'لم يُحدد'}, notifs:[],
+    history:[{t:how, w:'اليوم'}], real:true};
+}
+const DEMO_PHONES = new Set(['0500000001','0500000002','0500000003','0500000004','0500000005','0500000006','0500000007','0500000008','0500000009','0500000101','0500000102','0500000103','0500000999']);
+let pinNotice = '';
+async function syncNow(){
+  for (let i = 0; i < 40 && (syncing || diffState().length); i++) {
+    if (!syncing) await sync(); else await new Promise(r => setTimeout(r, 150));
+  }
+}
+async function issuePins(list){
+  await syncNow();
+  const rows = [];
+  for (const {phone, label} of list) {
+    try { const d = await api({action:'issuePin', ...authBody(), phone}); rows.push(`<div class="list-row"><div><strong>${esc(label)}</strong><div class="label phone">${d.phone}</div></div><div class="code" style="font-size:24px;letter-spacing:4px">${d.pin}</div></div>`); }
+    catch (e) { rows.push(`<div class="err">${esc(label)}: ${esc(e.message)}</div>`); }
+  }
+  pinNotice = `<div class="toast"><strong>${rows.length > 1 ? 'الرموز السرية' : 'الرمز السري'}</strong><div style="margin-top:6px">${rows.join('')}</div>
+    <div class="label" style="margin-top:6px">أرسل لكل شخص رمزه بالواتساب. الرمز ما يظهر مرة ثانية، وإذا نساه اضغط "رمز جديد". يدخل من "دخول" برقم جواله وهالرمز.</div>
+    <button class="linkbtn" type="button" id="pinOk" style="margin-top:6px">تم، أخفِ الرموز</button></div>`;
+  softRender(); window.scrollTo(0, 0);
+}
+const SAMPLE = {players:['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11'], coaches:['c1','c2','c3'], events:['e1','e2','m1'],
+  payments:[5001,5002,5003,5004,5005,5006], tickets:[101], awards:['a1','a2','a3','a4','a5','a6','a7','a8'], pending:['r1','r2']};
+function removeSamples(){
+  const pids = new Set(SAMPLE.players);
+  DB.players = DB.players.filter(p => !pids.has(p.id));
+  DB.coaches = DB.coaches.filter(c => !SAMPLE.coaches.includes(c.id));
+  DB.events = DB.events.filter(e => !SAMPLE.events.includes(e.id) && !SAMPLE.coaches.includes(e.team));
+  DB.payments = DB.payments.filter(x => !SAMPLE.payments.includes(x.id) && !pids.has(x.pid));
+  DB.tickets = DB.tickets.filter(t => !SAMPLE.tickets.includes(t.id));
+  DB.awards = DB.awards.filter(a => !SAMPLE.awards.includes(a.id) && !pids.has(a.pid));
+  DB.pending = DB.pending.filter(r => !SAMPLE.pending.includes(r.id));
+  for (const k of Object.keys(DB.threads)) if (pids.has(k)) delete DB.threads[k];
+  for (const k of Object.keys(DB.parents)) if (DEMO_PHONES.has(k)) delete DB.parents[k];
+  DB.players.forEach(p => { if (SAMPLE.coaches.includes(p.coach)) p.coach = null; });
+}
 function softRender(){ const y = window.scrollY; renderChrome(); render(); window.scrollTo(0, y); }
 setInterval(async () => {
   if (syncing || document.visibilityState !== 'visible') return;
@@ -383,7 +423,7 @@ function renderChrome(){
 }
 $('roleBtn').onclick = () => { const other = rolesFor(me.phone).find(r => r.type !== me.type); if (other) { kidSel = null; login(other); } };
 function alertBox(m){ const a = document.createElement('div'); a.className = 'err'; a.style.cssText = 'position:fixed;inset:auto 16px 90px 16px;z-index:50'; a.textContent = m; document.body.appendChild(a); setTimeout(() => a.remove(), 5000); }
-function go(t){ if (t !== tab) { matchMsg = ''; monthMsg = ''; msgToast = ''; msgView = null; payDone = ''; paySheet = false; payMsgAdmin = ''; } tab = t; renderChrome(); render(); window.scrollTo(0,0); }
+function go(t){ if (t !== tab) { pinNotice = ''; matchMsg = ''; monthMsg = ''; msgToast = ''; msgView = null; payDone = ''; paySheet = false; payMsgAdmin = ''; } tab = t; renderChrome(); render(); window.scrollTo(0,0); }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) go(b.dataset.tab); });
 $('switchBtn').onclick = () => { if (me.type === 'guest') { go('login'); return; } logout(); };
 async function logout(){ SESSION = null; saveSession(); me = {type:'guest'}; pendingLogin = null; await loadView(); go('home'); }
@@ -441,7 +481,7 @@ function coachMatchCard(){
 const sessionsHtml = () => sessions.map(s => `<div class="session"><div class="day"><b class="num">${ar(s.n)}</b><span>${s.d}</span></div><div><strong>${s.t}</strong><div class="label">${s.time}</div></div><span class="chip ${s.k}">${s.c}</span></div>`).join('');
 const skillsHtml = sk => Object.entries(sk).map(([n,v]) => `<div class="skill"><span>${n}</span><div class="bar"><i style="width:${v}%"></i></div><span class="num label">${ar(v)}</span></div>`).join('');
 const dotsHtml = att => att.split('').map((x,i) => `<span class="dot ${x}">${ar(i+1)}</span>`).join('');
-const attRate = att => Math.round(att.split('').filter(x => x !== 'a').length / att.length * 100);
+const attRate = att => att && att.length ? Math.round(att.split('').filter(x => x !== 'a').length / att.length * 100) : 0;
 const notifHtml = list => list.length ? list.map(n => `<div class="notif"><span class="ic" style="background:color-mix(in srgb, ${n.c} 16%, transparent);color:${n.c}">${n.i}</span><div style="flex:1;min-width:0">${esc(n.t)}<div class="label">${n.w}</div></div></div>`).join('') : '<p class="label" style="margin:0">ما فيه إشعارات جديدة.</p>';
 
 const S = {};
@@ -556,8 +596,11 @@ S.account = () => { const p = PERMS[me.type]; return `
     ${me.type==='admin' ? billingCard() + supportCard(true) : ''}
     <button class="btn btn-ghost" type="button" id="logout">تسجيل الخروج</button>
     ${me.type==='admin' ? `<div class="card"><h3 style="margin-bottom:4px">البيانات التجريبية</h3>
-      <p class="label" style="margin:0 0 10px">ترجّع كل البيانات لأول حالها، لكل المستخدمين.</p>
-      <div id="resetAsk" hidden class="err" style="margin-bottom:10px">متأكد؟ بينمسح كل اللي سواه الجميع في التجربة.</div>
+      <p class="label" style="margin:0 0 10px">إذا بديتوا تضيفون مدربين ولاعبين حقيقيين، احذفوا الأمثلة عشان يبقى الحقيقي بس.</p>
+      <div id="sampAsk" hidden class="err" style="margin-bottom:10px">بتنحذف كل الأسماء التجريبية (فيصل، الكابتن سعيد...). البيانات اللي أضفتوها تبقى.</div>
+      <div class="row" style="margin-bottom:12px"><button class="btn btn-ghost" type="button" id="sampDel">حذف البيانات التجريبية</button><button class="btn btn-orange" type="button" id="sampYes" hidden>نعم، احذفها</button></div>
+      <p class="label" style="margin:0 0 10px">أو ترجّع كل شي لأول حاله.</p>
+      <div id="resetAsk" hidden class="err" style="margin-bottom:10px">متأكد؟ بينمسح كل شي لكل المستخدمين، <strong>حتى المدربين واللاعبين الحقيقيين ورموزهم</strong>.</div>
       <div class="row"><button class="btn btn-ghost" type="button" id="resetDemo">إعادة البيانات التجريبية</button><button class="btn btn-orange" type="button" id="resetYes" hidden>نعم، رجّعها</button></div></div>` : ''}
   </section>`; };
 
@@ -891,7 +934,7 @@ S.dash = () => {
   const avg = Math.round(ps.reduce((a,p) => a + attRate(p.att), 0) / ps.length);
   return `
   <section class="screen">
-    ${supportCard(false)}
+    ${pinNotice}${supportCard(false)}
     <div class="grid2">
       <div class="card stat"><span class="label">اللاعبين</span><b class="num">${ar(ps.length)}</b><span class="label">في النموذج</span></div>
       <div class="card stat"><span class="label">المدربين</span><b class="num">${ar(DB.coaches.length)}</b><span class="label">${ar(BRANCHES.length)} فروع</span></div>
@@ -919,11 +962,30 @@ S.dash = () => {
 };
 
 S.players = () => playersCore().replace(/<\/section>\s*$/, dataCard() + '</section>');
+let addOpen = false;
 const playersCore = () => {
   const q = playerSearch.trim();
   const list = DB.players.filter(p => (playerFilter==='all' || p.b===playerFilter || (playerFilter==='none' && !p.coach)) && (!q || p.n.includes(q)));
   return `
   <section class="screen">
+    ${pinNotice}
+    <div class="card"><details ${addOpen ? 'open' : ''} id="addDetails"><summary style="cursor:pointer;font-weight:800">+ إضافة لاعب</summary>
+      <form id="addPlayer" novalidate style="gap:10px;margin-top:10px">
+        <div class="field"><label for="ap-name">اسم اللاعب</label><input id="ap-name" placeholder="الاسم الثلاثي"></div>
+        <div class="grid2">
+          <div class="field"><label for="ap-age">العمر</label><input id="ap-age" type="number" min="4" max="18"></div>
+          <div class="field"><label for="ap-cat">الفئة</label><select id="ap-cat">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
+          <div class="field"><label for="ap-branch">الفرع</label><select id="ap-branch">${BRANCHES.map(b=>`<option>${b}</option>`).join('')}</select></div>
+          <div class="field"><label for="ap-coach">المدرب</label><select id="ap-coach"><option value="">بدون مدرب</option>${DB.coaches.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('')}</select></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label for="ap-parent">اسم ولي الأمر</label><input id="ap-parent"></div>
+          <div class="field"><label for="ap-phone">جوال ولي الأمر</label><input id="ap-phone" type="tel" dir="ltr" inputmode="tel" placeholder="05xxxxxxxx"></div>
+        </div>
+        <label class="row" style="gap:8px;font-size:13px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="ap-consent" style="margin-top:4px;flex:none"><span>أخذنا موافقة ولي الأمر على تسجيل ابنه في التطبيق.</span></label>
+        <div id="apErr" class="err" hidden></div>
+        <button class="btn btn-orange" type="submit">إضافة وإصدار رمز لولي الأمر</button>
+      </form></details></div>
     ${lastTransfer ? `<div class="toast"><strong>تم نقل ${esc(lastTransfer.n)}</strong> من ${esc(lastTransfer.from)} إلى ${esc(lastTransfer.to)}.
       <ul class="perm" style="margin-top:8px"><li><span class="y">✓</span><span>اختفى من قائمة ${esc(lastTransfer.from)}، وصار يظهر عند ${esc(lastTransfer.to)}.</span></li>
       <li><span class="y">✓</span><span>سجل حضوره وتقييماته السابقة ينتقل معه، والمدرب الجديد يكمّل عليه.</span></li>
@@ -937,7 +999,7 @@ const playersCore = () => {
       </div>
       <div style="margin-top:6px">${list.map(p => `
         <div class="list-row"><div><strong>${esc(p.n)}</strong><div class="label">${p.b} · ${p.cat} · ${p.coach ? esc(coachName(p.coach)) : '<span class="chip warn">بدون مدرب</span>'}</div></div>
-        <button class="btn ${p.coach?'btn-ghost':'btn-orange'} btn-sm" type="button" data-transfer="${p.id}">${p.coach?'نقل':'تعيين مدرب'}</button></div>
+        <span class="row" style="gap:6px;flex:none">${p.parent && !DEMO_PHONES.has(p.parent) ? `<button class="btn btn-ghost btn-sm" type="button" data-newpin="${p.parent}" data-label="${esc('ولي أمر ' + p.n)}">رمز ولي الأمر</button>` : ''}<button class="btn ${p.coach?'btn-ghost':'btn-orange'} btn-sm" type="button" data-transfer="${p.id}">${p.coach?'نقل':'تعيين مدرب'}</button></span></div>
         ${transferFor === p.id ? transferPanel(p) : ''}`).join('') || '<p class="label" style="margin:8px 0 0">ما فيه نتائج.</p>'}</div>
     </div>
   </section>`;
@@ -959,9 +1021,9 @@ function transferPanel(p){
 }
 
 S.coaches = () => `
-  <section class="screen"><div class="card">
+  <section class="screen">${pinNotice}<div class="card">
     <div class="row between"><h3>المدربين</h3><span class="label num">${ar(DB.coaches.length)} مدربين</span></div>
-    <div style="margin-top:6px">${DB.coaches.map(c => `<div class="list-row"><div><strong>${esc(c.n)}</strong><div class="label">${c.b} · ${c.cats}</div></div><span class="chip ${c.isNew?'warn':'ok'} num">${c.isNew ? 'وصله رابط الدخول' : ar(DB.players.filter(p=>p.coach===c.id).length) + ' لاعب'}</span></div>`).join('')}</div>
+    <div style="margin-top:6px">${DB.coaches.map(c => `<div class="list-row"><div><strong>${esc(c.n)}</strong><div class="label">${c.b} · ${c.cats}</div></div><span class="row" style="gap:6px;flex:none"><span class="chip ok num">${ar(DB.players.filter(p=>p.coach===c.id).length)} لاعب</span>${DEMO_PHONES.has(c.phone) ? '' : `<button class="btn btn-ghost btn-sm" type="button" data-newpin="${c.phone}" data-label="${esc(c.n)}">رمز جديد</button>`}</span></div>`).join('') || '<p class="label" style="margin:0">ما فيه مدربين للحين. أضف أول مدرب تحت.</p>'}</div>
     <form id="coachForm" novalidate style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
       <strong style="font-size:14px">إضافة مدرب</strong>
       <div class="field"><label for="c-name">الاسم</label><input id="c-name" placeholder="مثلاً: الكابتن ماجد"></div>
@@ -1041,6 +1103,25 @@ function bind(){
   $('app').querySelectorAll('[data-role-pick]').forEach(b => b.onclick = () => { const r = (pendingLogin.roles || []).find(x => x.type === b.dataset.rolePick); pendingLogin = null; login(r); });
   on('otpBack','click', () => { pendingLogin = null; render(); });
   on('logout','click', logout);
+  on('pinOk','click', () => { pinNotice = ''; render(); });
+  $('app').querySelectorAll('[data-newpin]').forEach(b => b.onclick = () => issuePins([{phone:b.dataset.newpin, label:b.dataset.label}]));
+  on('addDetails','toggle', e => { addOpen = e.target.open; });
+  on('sampDel','click', () => { $('sampAsk').hidden = false; $('sampYes').hidden = false; });
+  on('sampYes','click', () => { removeSamples(); render(); alertBox('تم حذف البيانات التجريبية.'); });
+  on('addPlayer','submit', e => {
+    e.preventDefault();
+    const v = id => $(id).value.trim(), ph = toLatin(v('ap-phone'));
+    let msg = !v('ap-name') ? 'اكتب اسم اللاعب.' : !v('ap-parent') ? 'اكتب اسم ولي الأمر.' : !/^05\d{8}$/.test(ph) ? 'رقم ولي الأمر لازم يبدأ بـ 05 ويتكون من ١٠ أرقام.' : !$('ap-consent').checked ? 'لازم موافقة ولي الأمر قبل الإضافة.' : '';
+    if (msg) { $('apErr').textContent = msg; $('apErr').hidden = false; return; }
+    const coach = v('ap-coach') || null, c = DB.coaches.find(x => x.id === coach);
+    const newParent = !DB.parents[ph];
+    if (newParent) DB.parents[ph] = {n:v('ap-parent'), consent:false, honor:false};
+    const p = newPlayer(v('ap-name'), +v('ap-age') || '', c ? c.b : v('ap-branch'), v('ap-cat'), coach, ph, c ? `انضم لفريق ${c.n}` : 'أُضيف للتطبيق');
+    DB.players.push(p);
+    if (c) c.inbox.unshift({c:'var(--ok)', i:'+', t:`لاعب جديد انضم لفريقك: ${p.n}`, w:'الآن'});
+    addOpen = false; render();
+    if (newParent && !DEMO_PHONES.has(ph)) issuePins([{phone:ph, label:'ولي أمر ' + p.n}]); else alertBox('تمت إضافة اللاعب. ولي الأمر عنده رمز من قبل.');
+  });
   on('resetDemo','click', () => { $('resetAsk').hidden = false; $('resetYes').hidden = false; });
   on('resetYes','click', async () => { try { const d = await api({action:'reset', ...authBody()}); applyState(d.state, d.etag); softRender(); } catch (e) { alertBox(e.message); } });
 
@@ -1168,13 +1249,14 @@ function bind(){
   // admin dashboard
   $('app').querySelectorAll('[data-accept]').forEach(b => b.onclick = () => {
     const i = +b.dataset.accept, r = DB.pending[i], cid = $('acc-' + i).value, c = DB.coaches.find(c=>c.id===cid);
-    if (!DB.parents[r.phone]) DB.parents[r.phone] = {n:r.parent || 'ولي أمر', consent:true, honor:true};
-    const p = mk('p' + Date.now(), r.n, r.a, c.b, r.a <= 8 ? 'تحت ٨' : r.a <= 10 ? 'تحت ١٠' : r.a <= 12 ? 'تحت ١٢' : r.a <= 14 ? 'تحت ١٤' : 'تحت ١٦', 'غير محدد', cid, r.phone);
-    p.att = ''; p.att = 'p'; p.history = [{t:`تم قبول التسجيل وانضم لفريق ${c.n}`, w:'اليوم'}];
+    const newParent = !DB.parents[r.phone];
+    if (newParent) DB.parents[r.phone] = {n:r.parent || 'ولي أمر', consent:true, honor:false};
+    const p = newPlayer(r.n, r.a, c.b, r.a <= 8 ? 'تحت ٨' : r.a <= 10 ? 'تحت ١٠' : r.a <= 12 ? 'تحت ١٢' : r.a <= 14 ? 'تحت ١٤' : 'تحت ١٦', cid, r.phone, `تم قبول التسجيل وانضم لفريق ${c.n}`);
     p.notifs = [{c:'var(--ok)', i:'✓', t:`تم قبول تسجيل ${r.n.split(' ')[0]} في فريق ${c.n}. أهلاً فيكم!`, w:'الآن'}];
     DB.players.push(p); DB.pending.splice(i,1);
     c.inbox.unshift({c:'var(--ok)', i:'+', t:`لاعب جديد انضم لفريقك: ${r.n}`, w:'الآن'});
     render();
+    if (newParent && !DEMO_PHONES.has(r.phone)) issuePins([{phone:r.phone, label:'ولي أمر ' + r.n}]);
   });
   $('app').querySelectorAll('[data-remind]').forEach(b => b.onclick = () => { const p = DB.players.find(p=>p.id===b.dataset.remind); p.reminded = true; p.notifs.unshift({c:'var(--warn)', i:'!', t:'تذكير: اشتراك ابنك متأخر. تقدر تجدده من التطبيق.', w:'الآن'}); render(); });
 
@@ -1207,8 +1289,10 @@ function bind(){
     const n = $('c-name').value.trim(), p = toLatin($('c-phone').value); let msg = '';
     if (!n) msg = 'اكتب اسم المدرب.'; else if (!/^05\d{8}$/.test(p)) msg = 'رقم الجوال لازم يبدأ بـ 05 ويتكون من ١٠ أرقام.';
     if (msg) { $('coachErr').textContent = msg; $('coachErr').hidden = false; return; }
-    DB.coaches.push({id:'c' + Date.now(), n, b:$('c-branch').value, cats:$('c-cat').value, phone:p, inbox:[], isNew:true});
+    if (DB.coaches.some(c => c.phone === p)) { $('coachErr').textContent = 'هذا الرقم مسجل لمدرب.'; $('coachErr').hidden = false; return; }
+    DB.coaches.push({id:'c' + Date.now(), n, b:$('c-branch').value, cats:$('c-cat').value, phone:p, inbox:[]});
     render();
+    if (!DEMO_PHONES.has(p)) issuePins([{phone:p, label:n}]);
   });
 
   // messages
@@ -1329,7 +1413,7 @@ function updateTransferPreview(){
   $('tBranchNote').textContent = p.b !== to.b ? `تنبيه: هذا المدرب في فرع ${to.b}، فبيتغير فرع اللاعب من ${p.b} إلى ${to.b}.` : '';
 }
 function importRows(rows){
-  const ok = [], bad = [];
+  const ok = [], bad = [], newParents = [];
   rows.forEach((r, i) => {
     const name = String(r['اسم اللاعب الثلاثي'] ?? '').trim();
     if (!name || name.startsWith('مثال')) return;
@@ -1339,9 +1423,8 @@ function importRows(rows){
     if (!BRANCHES.includes(branch)) issues.push('الفرع');
     if (!String(r['اسم ولي الأمر'] ?? '').trim()) issues.push('اسم ولي الأمر');
     if (issues.length) { bad.push({row:i+2, name, issues}); return; }
-    if (!DB.parents[phone]) DB.parents[phone] = {n:String(r['اسم ولي الأمر']).trim(), consent:false};
-    const p = mk('x' + Date.now() + i, name, '', branch, r['الفئة'] || '', r['المركز'] || 'غير محدد', null, phone);
-    p.att = 'p'; p.history = [{t:'أُضيف من ملف Excel الخاص بالفرع', w:'اليوم'}]; p.notifs = [];
+    if (!DB.parents[phone]) { DB.parents[phone] = {n:String(r['اسم ولي الأمر']).trim(), consent:false, honor:false}; if (!DEMO_PHONES.has(phone)) newParents.push({phone, label:'ولي أمر ' + name}); }
+    const p = newPlayer(name, '', branch, r['الفئة'] || '', null, phone, 'أُضيف من ملف Excel الخاص بالفرع');
     DB.players.push(p); ok.push(p);
   });
   importResult = `<div class="toast"><strong>تمت إضافة ${ar(ok.length)} ${ok.length===1?'لاعب':'لاعبين'}.</strong>${bad.length ? `<br>${ar(bad.length)} صفوف تحتاج تصحيح.` : ''}
@@ -1350,6 +1433,7 @@ function importRows(rows){
     ${bad.length ? `<div class="err" style="margin-top:10px"><strong>صفوف تحتاج تصحيح:</strong>${bad.map(b=>`<div>الصف ${ar(b.row)} · ${esc(b.name)}: ${b.issues.join('، ')}</div>`).join('')}</div>` : ''}`;
   render();
   const t = $('toUnassigned'); if (t) t.onclick = () => { playerFilter = 'none'; go('players'); };
+  if (newParents.length) issuePins(newParents);
 }
 
 (async () => {
