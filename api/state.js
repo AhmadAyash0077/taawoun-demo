@@ -37,7 +37,9 @@ async function store() {
         const r = await get(PATH, { access: 'private', useCache: false });
         if (!r) return null;
         const buf = Buffer.from(await new Response(r.stream).arrayBuffer());
-        try { if (buf.length >= 29) return { etag: r.blob.etag, db: decrypt(buf, SECRET) }; lastErr = new Error('short read ' + buf.length); }
+        // a compressed download reports a weak ETag (W/"..."); conditional writes need the strong form
+        const etag = String(r.blob.etag || '').replace(/^W\//, '');
+        try { if (buf.length >= 29) return { etag, db: decrypt(buf, SECRET) }; lastErr = new Error('short read ' + buf.length); }
         catch (e) { lastErr = e; }
         await sleep(150 * (i + 1));
       }

@@ -1112,6 +1112,19 @@ function bind(){
   on('pinOk','click', () => { pinNotice = ''; render(); });
   $('app').querySelectorAll('[data-newpin]').forEach(b => b.onclick = () => issuePins([{phone:b.dataset.newpin, label:b.dataset.label}]));
   on('addDetails','toggle', e => { addOpen = e.target.open; });
+  // typing the player's full name fills in the guardian (name without the first word); age picks the category
+  let parentTyped = false;
+  on('ap-parent','input', () => { parentTyped = $('ap-parent').value.trim() !== ''; });
+  on('ap-name','input', () => {
+    if (parentTyped) return;
+    const parts = $('ap-name').value.trim().split(/\s+/);
+    $('ap-parent').value = parts.length > 1 ? parts.slice(1).join(' ') : '';
+  });
+  on('ap-age','input', () => {
+    const a = +toLatin($('ap-age').value);
+    if (!a) return;
+    $('ap-cat').value = a <= 8 ? 'تحت ٨' : a <= 10 ? 'تحت ١٠' : a <= 12 ? 'تحت ١٢' : a <= 14 ? 'تحت ١٤' : 'تحت ١٦';
+  });
   on('sampDel','click', () => { $('sampAsk').hidden = false; $('sampYes').hidden = false; });
   on('sampYes','click', () => { removeSamples(); render(); alertBox('تم حذف البيانات التجريبية.'); });
   on('addPlayer','submit', e => {
