@@ -205,6 +205,7 @@ nav.tabs .badge{position:absolute;top:2px;inset-inline-end:calc(50% - 22px)}
 .potm .label{color:rgba(255,255,255,.88)}
 .lock{display:flex;gap:10px;align-items:flex-start;font-size:14px}
 .lock svg{width:22px;height:22px;flex:none;stroke:var(--orange);fill:none;stroke-width:2}
+[data-as-coach],[data-as-parent],[data-as-admin]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
@@ -241,71 +242,9 @@ const CATS = ['تحت ٨','تحت ١٠','تحت ١٢','تحت ١٤','تحت ١٦
 const SKILLS = ['التمرير','المراوغة','التسديد','اللياقة','الانضباط'];
 
 // ================= Example data (all fictional) =================
-const DB = {
-  coaches: [
-    {id:'c1', n:'الكابتن سعيد', b:'الوزيرية', cats:'تحت ١٢', phone:'0500000101', inbox:[]},
-    {id:'c2', n:'الكابتن نايف', b:'الوزيرية', cats:'تحت ١٠ · تحت ١٢', phone:'0500000102', inbox:[]},
-    {id:'c3', n:'الكابتن حسام', b:'السلامة', cats:'تحت ١٢ · تحت ١٤', phone:'0500000103', inbox:[]},
-  ],
-  parents: {
-    '0500000001':{n:'أحمد محمد', consent:true, honor:true},
-    '0500000002':{n:'ماجد الحربي', consent:false, honor:false},
-    '0500000003':{n:'سعد العمري', consent:true, honor:true}, '0500000004':{n:'خالد الشهري', consent:true, honor:true},
-    '0500000005':{n:'علي القحطاني', consent:true, honor:true}, '0500000006':{n:'فهد الغامدي', consent:true, honor:true},
-    '0500000007':{n:'ناصر الدوسري', consent:true, honor:true}, '0500000008':{n:'حسن المالكي', consent:true, honor:true},
-    '0500000009':{n:'ماجد الزهراني', consent:true, honor:true},
-    '0500000102':{n:'نايف العنزي', consent:true, honor:true},
-  },
-  players: [],
-  events: [
-    {id:'e1', t:'ودية بين فرعي الوزيرية والسلامة', type:'مباراة', d:'الخميس', n:20, m:'نوفمبر', time:'٤:٣٠ م', b:'الكل', desc:'على ملعب فرع الوزيرية. الحضور قبل نص ساعة بالزي الرسمي.'},
-    {id:'m1', t:'مباراة ضد أكاديمية الصقور', type:'مباراة', d:'السبت', n:22, m:'نوفمبر', time:'٥:٠٠ م', b:'الوزيرية', desc:'ملعب فرع الوزيرية · الحضور ٤:٣٠ م بالزي الرسمي', team:'c1', cat:'تحت ١٢', squad:['p1','p2','p4','p6'], rsvp:{p1:'yes'}},
-    {id:'e2', t:'يوم العائلة الرياضي', type:'فعالية', d:'السبت', n:29, m:'نوفمبر', time:'٤:٠٠ م', b:'الكل', desc:'مسابقات للاعبين والأهالي وتوزيع شهادات التميز.'},
-  ],
-  threads: {
-    p1: {msgs:[
-      {from:'coach', t:'السلام عليكم أبو فيصل، فيصل مستواه ممتاز هالشهر. نبيه يركز على القدم اليسرى في البيت لو تقدرون.', w:'الأحد ٤:١٠ م'},
-      {from:'parent', t:'وعليكم السلام كابتن، الله يعطيك العافية. أبشر بنتابع معه.', w:'الأحد ٨:٣٠ م'},
-    ], unread:{parent:0, coach:0}},
-    p2: {msgs:[
-      {from:'parent', t:'كابتن، ريان عنده موعد مستشفى يوم الثلاثاء وبيغيب عن التمرين.', w:'اليوم ١١:٠٥ ص'},
-    ], unread:{parent:0, coach:1}},
-  },
-  support: {
-    active:null,
-    requests:[{id:1, reason:'مشكلة في رفع ملف Excel لفرع السلامة: الملف ينرفض. أحتاج أشوف سجل الأخطاء.', hours:2, w:'اليوم ١٢:٤٠ م', status:'بانتظار الموافقة'}],
-    log:[{t:'وصول دعم فني لمدة ساعة: إصلاح خطأ في إشعارات الغياب', who:'مقدّم الخدمة · بموافقة مدير النادي', w:'٢ نوفمبر · ٧:١٥ – ٧:৪০ م'.replace('৪০','٤٠')}],
-  },
-  week: 'الأسبوع الثالث · نوفمبر',
-  month: 'نوفمبر',
-  awards: [
-    {type:'week', pid:'p1', coach:'c1', label:'الأسبوع الأول · نوفمبر', reason:'أفضل تمريرات في التمرين، وروح قيادية', w:'٦ نوفمبر'},
-    {type:'week', pid:'p7', coach:'c2', label:'الأسبوع الأول · نوفمبر', reason:'سجّل هدفين في المباراة الودية', w:'٦ نوفمبر'},
-    {type:'week', pid:'p10', coach:'c3', label:'الأسبوع الأول · نوفمبر', reason:'التزام كامل بالحضور والتعليمات', w:'٦ نوفمبر'},
-    {type:'week', pid:'p4', coach:'c1', label:'الأسبوع الثاني · نوفمبر', reason:'تصديات حاسمة في تقسيمة التمرين', w:'١٣ نوفمبر'},
-    {type:'week', pid:'p7', coach:'c2', label:'الأسبوع الثاني · نوفمبر', reason:'تطور واضح في المراوغة', w:'١٣ نوفمبر'},
-    {type:'week', pid:'p9', coach:'c3', label:'الأسبوع الثاني · نوفمبر', reason:'رجع بقوة بعد الغياب وكان الأفضل', w:'١٣ نوفمبر'},
-    {type:'month', pid:'p6', coach:'c1', cat:'تحت ١٢', label:'أكتوبر', reason:'حضور كامل وأعلى تقييم في الفئة', w:'٣١ أكتوبر'},
-    {type:'month', pid:'p8', coach:'c2', cat:'تحت ١٠', label:'أكتوبر', reason:'أكثر لاعب تطور هالشهر', w:'٣١ أكتوبر'},
-    {type:'month', pid:'p10', coach:'c3', cat:'تحت ١٢', label:'أكتوبر', reason:'هداف الفئة للشهر', w:'٣١ أكتوبر'},
-  ],
-  prices: {renew:250, new:350, uniform:50, socks:10},
-  payments: [
-    {id:5001, pid:'p4', items:['تجديد شهري'], amount:250, method:'كاش', status:'مؤكد', by:'مشرف فرع الوزيرية', w:'اليوم ٥:١٠ م'},
-    {id:5002, pid:'p6', items:['تجديد شهري','بدلة'], amount:300, method:'Apple Pay', status:'مؤكد', by:'ولي الأمر', w:'اليوم ١٠:٢٢ ص'},
-    {id:5003, pid:'p10', items:['تجديد شهري'], amount:250, method:'تحويل بنكي', status:'بانتظار التأكيد', by:'ولي الأمر', w:'اليوم ٩:٠٥ ص', receipt:'إيصال-تحويل.jpg'},
-    {id:5004, pid:'p7', items:['تجديد شهري'], amount:250, method:'شبكة (مدى)', status:'مؤكد', by:'مشرف فرع الوزيرية', w:'أمس'},
-    {id:5005, pid:'p8', items:['اشتراك جديد','بدلة','شراريب'], amount:410, method:'كاش', status:'مؤكد', by:'مشرف فرع الوزيرية', w:'أمس'},
-    {id:5006, pid:'p3', items:['تجديد شهري'], amount:250, method:'كاش', status:'بانتظار الدفع', by:'ولي الأمر', w:'أمس', code:'4821'},
-  ],
-  tickets: [
-    {id:101, from:'coach', name:'الكابتن حسام', about:'عمر حسن المالكي', type:'غياب متكرر', text:'غاب ٣ تمارين متتالية بدون عذر، وما يرد على الرسائل. أحتاج تواصل من الإدارة مع ولي الأمر.', status:'جديدة', w:'أمس', replies:[]},
-  ],
-  pending: [
-    {n:'زياد عبدالرحمن', a:9, b:'السلامة', parent:'عبدالرحمن علي', phone:'0500000020', w:'اليوم'},
-    {n:'مشاري سامي', a:11, b:'الوزيرية', parent:'سامي فهد', phone:'0500000021', w:'أمس'},
-  ],
-};
+// Data lives on the server. Each account only ever receives its own slice.
+const DB = {coaches:[], parents:{}, players:[], events:[], threads:{}, support:null, week:'', month:'', awards:[],
+  prices:{renew:250, new:350, uniform:50, socks:10}, payments:[], tickets:[], pending:[]};
 let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
 function mk(id, n, age, b, cat, pos, coach, parent, sub){
   const att = Array.from({length:10}, () => { const r = rnd(); return r < .1 ? 'a' : r < .2 ? 'l' : 'p'; }).join('');
@@ -315,21 +254,92 @@ function mk(id, n, age, b, cat, pos, coach, parent, sub){
     history: [{t:`انضم لفريق ${coachName(coach)}`, w:'سبتمبر ٢٠٢٦'}]};
 }
 function coachName(id){ const c = DB.coaches.find(c => c.id === id); return c ? c.n : 'بدون مدرب'; }
-DB.players = [
-  mk('p1','فيصل أحمد محمد',11,'الوزيرية','تحت ١٢','وسط','c1','0500000001',{until:'١٨ نوفمبر', st:'warn', label:'يتجدد خلال ٥ أيام'}),
-  mk('p2','ريان ماجد الحربي',11,'الوزيرية','تحت ١٢','هجوم','c1','0500000002'),
-  mk('p3','إياد ماجد الحربي',9,'الوزيرية','تحت ١٠','دفاع','c2','0500000002'),
-  mk('p4','عبدالله سعد العمري',12,'الوزيرية','تحت ١٢','حارس','c1','0500000003'),
-  mk('p5','محمد خالد الشهري',11,'الوزيرية','تحت ١٢','دفاع','c1','0500000004',{until:'١ نوفمبر', st:'bad', label:'متأخر ١٢ يوم'}),
-  mk('p6','يوسف علي القحطاني',12,'الوزيرية','تحت ١٢','وسط','c1','0500000005'),
-  mk('p7','سلمان فهد الغامدي',9,'الوزيرية','تحت ١٠','هجوم','c2','0500000006'),
-  mk('p8','تركي ناصر الدوسري',10,'الوزيرية','تحت ١٠','وسط','c2','0500000007'),
-  mk('p9','عمر حسن المالكي',13,'السلامة','تحت ١٤','دفاع','c3','0500000008',{until:'٥ نوفمبر', st:'bad', label:'متأخر ٨ أيام'}),
-  mk('p10','راكان ماجد الزهراني',11,'السلامة','تحت ١٢','هجوم','c3','0500000009'),
-  mk('p11','خالد نايف العنزي',11,'السلامة','تحت ١٢','وسط','c3','0500000102'),
-];
-DB.players[0].note = 'تحسّن واضح في التمرير. نركز الشهر الجاي على استخدام القدم اليسرى.';
-DB.players[0].att = 'pppplpppap';
+
+// ---------- server sync ----------
+const API = '/api/state';
+const TOKEN_KEY = 'taawoun-session-v2';
+let SESSION = null; // {token, phone, roles, role}
+try { SESSION = JSON.parse(localStorage.getItem(TOKEN_KEY) || 'null'); } catch (e) { SESSION = null; }
+const saveSession = () => { try { if (SESSION) localStorage.setItem(TOKEN_KEY, JSON.stringify(SESSION)); else localStorage.removeItem(TOKEN_KEY); } catch (e) {} };
+let BASE = null, ETAG = null, syncing = false, syncAgain = false, netError = '';
+const deep = x => JSON.parse(JSON.stringify(x));
+// ids that stay unique even though each account only sees part of the data
+const uid = () => 100000 + (Date.now() * 7 + Math.floor(Math.random() * 1000)) % 900000;
+async function api(body){
+  const r = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  let data = {}; try { data = await r.json(); } catch (e) {}
+  if (!r.ok) { const err = new Error(data.error || 'تعذر الاتصال بالسيرفر.'); err.status = r.status; throw err; }
+  return data;
+}
+function applyState(state, etag){
+  for (const k of Object.keys(state)) DB[k] = state[k];
+  BASE = deep(state); ETAG = etag || ETAG;
+}
+const ARR = ['coaches','players','tickets','payments','events','awards','pending'], MAPS = ['parents','threads'];
+function diffState(){
+  if (!BASE) return [];
+  const out = [], J = JSON.stringify;
+  for (const c of ARR) {
+    const b = new Map((BASE[c]||[]).map(x => [x.id, x])), n = new Map((DB[c]||[]).map(x => [x.id, x]));
+    for (const [k, v] of n) { const o = b.get(k); if (!o) out.push({c, k, before:null, after:v}); else if (J(o) !== J(v)) out.push({c, k, before:o, after:v}); }
+    for (const [k, o] of b) if (!n.has(k)) out.push({c, k, before:o, after:null});
+  }
+  for (const c of MAPS) {
+    const b = BASE[c] || {}, n = DB[c] || {};
+    for (const k of new Set([...Object.keys(b), ...Object.keys(n)])) {
+      if (J(b[k]) === J(n[k])) continue;
+      out.push({c, k, before: b[k] === undefined ? null : b[k], after: n[k] === undefined ? null : n[k]});
+    }
+  }
+  if (me.type === 'admin' && J(BASE.support) !== J(DB.support)) out.push({c:'support', k:'support', before:BASE.support, after:DB.support});
+  return out;
+}
+const authBody = () => SESSION ? {token:SESSION.token, role:me.type} : {role:'guest'};
+async function loadView(){
+  try {
+    const d = await api({action:'view', ...authBody()});
+    if (d.roles && SESSION) { SESSION.roles = d.roles; saveSession(); }
+    applyState(d.state, d.etag); netError = '';
+  } catch (e) {
+    if (e.status === 401 || e.status === 403) { SESSION = null; saveSession(); me = {type:'guest'}; tab = 'login'; return loadView(); }
+    netError = e.message;
+  }
+}
+async function sync(){
+  if (syncing) { syncAgain = true; return; }
+  const changes = diffState();
+  if (!changes.length) return;
+  syncing = true;
+  try {
+    const d = await api({action:'save', ...authBody(), changes});
+    const before = JSON.stringify(DB);
+    applyState(d.state, d.etag); netError = '';
+    if (JSON.stringify(DB) !== before) softRender();
+  } catch (e) {
+    netError = e.message;
+    await loadView(); softRender();
+  } finally {
+    syncing = false;
+    if (syncAgain) { syncAgain = false; sync(); }
+  }
+}
+// any tap, choice or form submit may have changed data: send it (no-op when nothing changed)
+['click','change','submit'].forEach(ev => document.addEventListener(ev, () => setTimeout(sync, 0)));
+function softRender(){ const y = window.scrollY; renderChrome(); render(); window.scrollTo(0, y); }
+setInterval(async () => {
+  if (syncing || document.visibilityState !== 'visible') return;
+  const a = document.activeElement;
+  if (a && a.matches && a.matches('input,textarea,select')) return;
+  if (diffState().length) return;
+  try {
+    const d = await api({action:'view', ...authBody(), etag:ETAG, sameRole:true});
+    if (d.unchanged) return;
+    const before = JSON.stringify(DB);
+    applyState(d.state, d.etag);
+    if (JSON.stringify(DB) !== before) softRender();
+  } catch (e) {}
+}, 8000);
+
 
 // ================= Session & navigation =================
 let me = {type:'guest'};
@@ -357,20 +367,14 @@ const TABS = {
   coach:  [['team','فريقي'],['messages','الرسائل'],['rate','التقييم'],['home','المباريات'],['account','حسابي']],
   admin:  [['dash','اللوحة'],['players','اللاعبين'],['payments','المدفوعات'],['coaches','المدربين'],['events','الفعاليات'],['account','حسابي']],
 };
-function rolesFor(ph){
-  const r = [], c = DB.coaches.find(c => c.phone === ph);
-  if (c) r.push({type:'coach', id:c.id, phone:ph});
-  if (DB.parents[ph]) r.push({type:'parent', phone:ph});
-  if (ph === '0500000999') r.push({type:'admin', phone:ph});
-  return r;
-}
+function rolesFor(ph){ return (SESSION && SESSION.phone === ph) ? (SESSION.roles || []) : []; }
 function renderChrome(){
   const t = TABS[me.type];
   $('tabs').style.setProperty('--tabs', t.length);
   const badge = k => { const n = k==='messages' ? unreadCount() : (k==='dash' && me.type==='admin') ? DB.tickets.filter(x=>x.status==='جديدة').length : (k==='payments') ? DB.payments.filter(x=>x.status!=='مؤكد').length : 0; return n ? `<span class="badge num">${ar(n)}</span>` : ''; };
   $('tabs').innerHTML = t.map(([k,l]) => `<button type="button" data-tab="${k}" ${k===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${l}${badge(k)}</button>`).join('');
   const label = {guest:['زائر','guest'], parent:['ولي أمر','parent'], coach:['مدرب','coach'], admin:['الإدارة','admin']}[me.type];
-  const name = me.type==='parent' ? DB.parents[me.phone].n : me.type==='coach' ? coachName(me.id) : me.type==='admin' ? 'مدير النادي' : 'غير مسجل دخول';
+  const name = me.type==='parent' ? (DB.parents[me.phone]?.n || '') : me.type==='coach' ? coachName(me.id) : me.type==='admin' ? 'مدير النادي' : 'غير مسجل دخول';
   $('whoami').innerHTML = `<b>${esc(name)}</b><span class="role-pill ${label[1]}">${label[0]}</span>`;
   $('switchBtn').textContent = me.type==='guest' ? 'تسجيل الدخول' : 'خروج';
   const dual = me.phone && rolesFor(me.phone).length > 1;
@@ -378,10 +382,18 @@ function renderChrome(){
   if (dual) $('roleBtn').textContent = me.type==='coach' ? 'واجهة ولي الأمر ⇄' : 'واجهة المدرب ⇄';
 }
 $('roleBtn').onclick = () => { const other = rolesFor(me.phone).find(r => r.type !== me.type); if (other) { kidSel = null; login(other); } };
+function alertBox(m){ const a = document.createElement('div'); a.className = 'err'; a.style.cssText = 'position:fixed;inset:auto 16px 90px 16px;z-index:50'; a.textContent = m; document.body.appendChild(a); setTimeout(() => a.remove(), 5000); }
 function go(t){ if (t !== tab) { matchMsg = ''; monthMsg = ''; msgToast = ''; msgView = null; payDone = ''; paySheet = false; payMsgAdmin = ''; } tab = t; renderChrome(); render(); window.scrollTo(0,0); }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) go(b.dataset.tab); });
-$('switchBtn').onclick = () => { me = {type:'guest'}; go('login'); };
-function login(who){ if (!who.phone && who.type !== 'guest') who.phone = phoneOf(who); me = who; go(TABS[me.type][0][0]); }
+$('switchBtn').onclick = () => { if (me.type === 'guest') { go('login'); return; } logout(); };
+async function logout(){ SESSION = null; saveSession(); me = {type:'guest'}; pendingLogin = null; await loadView(); go('home'); }
+async function login(who){
+  me = who;
+  if (SESSION) { SESSION.role = who.type; saveSession(); }
+  $('app').innerHTML = '<section class="screen"><div class="card"><p class="label" style="margin:0">جاري تحميل بياناتك...</p></div></section>';
+  await loadView();
+  go(TABS[me.type][0][0]);
+}
 
 // ================= Screens =================
 const pitchSvg = `<svg class="pitch" viewBox="0 0 300 160" preserveAspectRatio="none" aria-hidden="true"><rect x="6" y="6" width="288" height="148" fill="none" stroke="#fff" stroke-width="3"/><line x1="150" y1="6" x2="150" y2="154" stroke="#fff" stroke-width="3"/><circle cx="150" cy="80" r="28" fill="none" stroke="#fff" stroke-width="3"/><rect x="6" y="45" width="40" height="70" fill="none" stroke="#fff" stroke-width="3"/><rect x="254" y="45" width="40" height="70" fill="none" stroke="#fff" stroke-width="3"/></svg>`;
@@ -446,7 +458,7 @@ function bubbles(pid, myRole){
   return th.msgs.map(m => m.from==='sys' ? `<div class="bub sys">${esc(m.t)}</div>` :
     `<div class="bub ${m.from===myRole?'me':'them'}">${esc(m.t)}<span class="label">${m.from===myRole?'أنت':(m.from==='coach'?'المدرب':m.from==='admin'?'الإدارة':'ولي الأمر')} · ${m.w}</span></div>`).join('');
 }
-function newTicket(t){ t.id = Math.max(100, ...DB.tickets.map(x=>x.id)) + 1; t.status='جديدة'; t.w='الآن'; t.replies=[]; DB.tickets.unshift(t); return t.id; }
+function newTicket(t){ t.id = uid(); t.status='جديدة'; t.w='الآن'; t.replies=[]; DB.tickets.unshift(t); return t.id; }
 let msgView = null, msgToast = '';
 
 S.home = () => `
@@ -497,32 +509,34 @@ const ACCOUNTS = [
   {who:{type:'coach', id:'c2'}, t:'الكابتن نايف', s:'مدرب في الوزيرية، وولي أمر لاعب في السلامة'},
   {who:{type:'admin'}, t:'مدير النادي', s:'الإدارة · كل الفروع'},
 ];
-const phoneOf = w => w.type==='parent' ? w.phone : w.type==='coach' ? DB.coaches.find(c=>c.id===w.id).phone : '0500000999';
+const ACCT_PHONES = ['0500000001','0500000002','0500000101','0500000102','0500000999'];
+const phoneOf = w => ACCT_PHONES[ACCOUNTS.findIndex(a => a.who === w)] || '';
 S.login = () => (pendingLogin && pendingLogin.choose) ? `
   <section class="screen"><div class="card" style="display:flex;flex-direction:column;gap:12px">
     <h2 style="font-size:20px">عندك حسابين بنفس الرقم</h2>
     <p class="label" style="margin:0">رقمك مسجل كمدرب وكولي أمر. اختر الواجهة، وتقدر تبدّل بينهم في أي وقت من الشريط اللي فوق.</p>
-    ${rolesFor(pendingLogin.phone).map(r => `<button type="button" class="acct" data-role-pick="${r.type}"><span><strong>${r.type==='coach' ? 'واجهة المدرب' : 'واجهة ولي الأمر'}</strong><span class="label">${r.type==='coach' ? 'فريقك والتحضير والتقييم والمباريات' : 'أبناؤك وحضورهم واشتراكاتهم'}</span></span><span class="role-pill ${r.type}">${r.type==='coach'?'مدرب':'ولي أمر'}</span></button>`).join('')}
+    ${(pendingLogin.roles || []).map(r => `<button type="button" class="acct" data-role-pick="${r.type}"><span><strong>${r.type==='coach' ? 'واجهة المدرب' : 'واجهة ولي الأمر'}</strong><span class="label">${r.type==='coach' ? 'فريقك والتحضير والتقييم والمباريات' : 'أبناؤك وحضورهم واشتراكاتهم'}</span></span><span class="role-pill ${r.type}">${r.type==='coach'?'مدرب':'ولي أمر'}</span></button>`).join('')}
   </div></section>` : pendingLogin ? `
   <section class="screen"><div class="card" style="display:flex;flex-direction:column;gap:14px;text-align:center">
-    <h2 style="font-size:20px">رمز التحقق</h2>
-    <p class="label" style="margin:0">أرسلنا رمز من ٤ أرقام برسالة SMS إلى <span class="phone">${pendingLogin.phone}</span></p>
-    <div class="otp" aria-label="الرمز ١٢٣٤"><span>1</span><span>2</span><span>3</span><span>4</span></div>
-    <p class="label" style="margin:0">في النموذج الرمز معبّى تلقائياً.</p>
+    <h2 style="font-size:20px">الرمز السري</h2>
+    <p class="label" style="margin:0">اكتب الرمز السري لحساب <span class="phone">${pendingLogin.phone}</span>. الإدارة تعطي كل شخص رمزه.</p>
+    <input id="pinIn" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" class="search" style="text-align:center;font-size:24px;letter-spacing:10px" placeholder="••••" aria-label="الرمز السري">
+    <p class="label" style="margin:0">في النسخة الفعلية يوصل رمز برسالة SMS بدل الرمز السري.</p>
+    <div id="pinErr" class="err" hidden></div>
     <button class="btn btn-orange" id="otpGo" type="button">دخول</button>
     <button class="linkbtn" id="otpBack" type="button">رجوع</button>
   </div></section>` : `
   <section class="screen">
     <div class="card">
       <h2 style="font-size:20px;margin-bottom:4px">تسجيل الدخول</h2>
-      <p class="label" style="margin:0 0 12px">ولي الأمر والمدرب والإدارة يدخلون برقم الجوال المسجل عند النادي، بدون كلمة مرور.</p>
+      <p class="label" style="margin:0 0 12px">ولي الأمر والمدرب والإدارة يدخلون برقم الجوال المسجل عند النادي، والرمز السري.</p>
       <div class="field"><label for="loginPhone">رقم الجوال</label><input id="loginPhone" type="tel" dir="ltr" inputmode="tel" placeholder="05xxxxxxxx"></div>
       <div id="loginErr" class="err" style="margin-top:10px" hidden></div>
-      <button class="btn btn-orange" id="loginGo" type="button" style="margin-top:12px;width:100%">إرسال رمز التحقق</button>
+      <button class="btn btn-orange" id="loginGo" type="button" style="margin-top:12px;width:100%">التالي</button>
     </div>
     <div class="card">
       <h3 style="margin-bottom:4px">حسابات تجريبية</h3>
-      <p class="label" style="margin:0 0 10px">اختر حساباً وشوف كيف يختلف التطبيق حسب صاحب الحساب:</p>
+      <p class="label" style="margin:0 0 10px">اختر حساب، واكتب رمزه السري:</p>
       <div style="display:flex;flex-direction:column;gap:8px">${ACCOUNTS.map((a,i) => `<button type="button" class="acct" data-acct="${i}"><span><strong>${a.t}</strong><span class="label">${a.s}</span></span><span class="label phone">${phoneOf(a.who)}</span></button>`).join('')}</div>
     </div>
   </section>`;
@@ -541,6 +555,10 @@ S.account = () => { const p = PERMS[me.type]; return `
       <ul class="perm">${p.n.map(x=>`<li><span class="${me.type==='admin'?'y':'n'}">${me.type==='admin'?'•':'✕'}</span><span>${x}</span></li>`).join('')}</ul></div>
     ${me.type==='admin' ? billingCard() + supportCard(true) : ''}
     <button class="btn btn-ghost" type="button" id="logout">تسجيل الخروج</button>
+    ${me.type==='admin' ? `<div class="card"><h3 style="margin-bottom:4px">البيانات التجريبية</h3>
+      <p class="label" style="margin:0 0 10px">ترجّع كل البيانات لأول حالها، لكل المستخدمين.</p>
+      <div id="resetAsk" hidden class="err" style="margin-bottom:10px">متأكد؟ بينمسح كل اللي سواه الجميع في التجربة.</div>
+      <div class="row"><button class="btn btn-ghost" type="button" id="resetDemo">إعادة البيانات التجريبية</button><button class="btn btn-orange" type="button" id="resetYes" hidden>نعم، رجّعها</button></div></div>` : ''}
   </section>`; };
 
 // ---- Parent
@@ -777,7 +795,7 @@ const pn = id => DB.players.find(p => p.id === id);
 const firstName = n => n.split(' ')[0];
 const weekAwards = () => DB.awards.filter(a => a.type==='week' && a.label===DB.week);
 const lastMonthAwards = () => { const m = DB.awards.filter(a => a.type==='month'); const lab = m.length ? m[m.length-1].label : null; return m.filter(a => a.label===lab); };
-const honorName = p => (DB.parents[p.parent]?.honor || (me.type==='parent' && me.phone===p.parent) || me.type==='admin') ? esc(p.n) : '<span class="label" style="color:inherit">لاعب من الفريق (الاسم مخفي بطلب ولي الأمر)</span>';
+const honorName = p => !p.n ? '<span class="label" style="color:inherit">لاعب من الفريق (الاسم مخفي بطلب ولي الأمر)</span>' : (DB.parents[p.parent]?.honor || p.stub || (me.type==='parent' && me.phone===p.parent) || me.type==='admin') ? esc(p.n) : '<span class="label" style="color:inherit">لاعب من الفريق (الاسم مخفي بطلب ولي الأمر)</span>';
 function honorBoard(){
   if (me.type==='guest') return `<div class="card lock">${lockIc}<div><strong>لوحة الشرف</strong><div class="label">أفضل لاعب في الأسبوع ولاعب الشهر يظهرون لأهالي النادي ومدربيه بعد تسجيل الدخول.</div></div></div>`;
   const months = lastMonthAwards(), weeks = DB.awards.filter(a => a.type==='week').slice(-3).reverse();
@@ -992,33 +1010,39 @@ const dataCard = () => `
 
 // ================= Render + events =================
 function render(){
-  $('app').innerHTML = (S[tab] || S.home)();
+  $('app').innerHTML = (S[tab] || S.home)() + (netError ? `<div class="err" style="margin-top:12px">${esc(netError)}</div>` : '');
   bind();
+  sync();
 }
 function bind(){
   const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
   $('app').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => go(b.dataset.tab));
 
   // login
-  $('app').querySelectorAll('[data-acct]').forEach(b => b.onclick = () => { const a = ACCOUNTS[+b.dataset.acct]; pendingLogin = {who:a.who, phone:phoneOf(a.who)}; render(); });
+  $('app').querySelectorAll('[data-acct]').forEach(b => b.onclick = () => { pendingLogin = {phone:ACCT_PHONES[+b.dataset.acct]}; render(); $('pinIn')?.focus(); });
   on('loginGo','click', () => {
     const ph = toLatin($('loginPhone').value);
-    let who = null;
-    if (DB.parents[ph]) who = {type:'parent', phone:ph};
-    // a number registered as both coach and parent gets a chooser after the code
-    const c = DB.coaches.find(c => c.phone === ph); if (c) who = {type:'coach', id:c.id};
-    if (ph === '0500000999') who = {type:'admin'};
-    if (!who) { $('loginErr').textContent = /^05\d{8}$/.test(ph) ? 'هذا الرقم مو مسجل عند النادي. إذا ابنك مسجل، تواصل مع الفرع يحدّث رقمك.' : 'اكتب رقم جوال صحيح يبدأ بـ 05.'; $('loginErr').hidden = false; return; }
-    pendingLogin = {who, phone:ph}; render();
+    if (!/^05\d{8}$/.test(ph)) { $('loginErr').textContent = 'اكتب رقم جوال صحيح يبدأ بـ 05.'; $('loginErr').hidden = false; return; }
+    pendingLogin = {phone:ph}; render(); $('pinIn')?.focus();
   });
-  on('otpGo','click', () => {
-    const ph = pendingLogin.phone, roles = rolesFor(ph);
-    if (roles.length > 1) { pendingLogin.choose = true; render(); return; }
-    const w = {...pendingLogin.who, phone:ph}; pendingLogin = null; login(w);
-  });
-  $('app').querySelectorAll('[data-role-pick]').forEach(b => b.onclick = () => { const r = rolesFor(pendingLogin.phone).find(x => x.type === b.dataset.rolePick); pendingLogin = null; login(r); });
+  const doLogin = async () => {
+    const pin = toLatin($('pinIn').value), btn = $('otpGo');
+    if (!pin) { $('pinErr').textContent = 'اكتب الرمز السري.'; $('pinErr').hidden = false; return; }
+    btn.disabled = true;
+    try {
+      const d = await api({action:'login', phone:pendingLogin.phone, pin});
+      SESSION = {token:d.token, phone:d.phone, roles:d.roles}; saveSession();
+      if (d.roles.length > 1) { pendingLogin = {phone:d.phone, roles:d.roles, choose:true}; render(); return; }
+      pendingLogin = null; login(d.roles[0]);
+    } catch (e) { $('pinErr').textContent = e.message; $('pinErr').hidden = false; btn.disabled = false; }
+  };
+  on('otpGo','click', doLogin);
+  on('pinIn','keydown', e => { if (e.key === 'Enter') doLogin(); });
+  $('app').querySelectorAll('[data-role-pick]').forEach(b => b.onclick = () => { const r = (pendingLogin.roles || []).find(x => x.type === b.dataset.rolePick); pendingLogin = null; login(r); });
   on('otpBack','click', () => { pendingLogin = null; render(); });
-  on('logout','click', () => { me = {type:'guest'}; go('home'); });
+  on('logout','click', logout);
+  on('resetDemo','click', () => { $('resetAsk').hidden = false; $('resetYes').hidden = false; });
+  on('resetYes','click', async () => { try { const d = await api({action:'reset', ...authBody()}); applyState(d.state, d.etag); softRender(); } catch (e) { alertBox(e.message); } });
 
   // register
   on('regForm','submit', e => {
@@ -1031,7 +1055,7 @@ function bind(){
     else if(!/^05\d{8}$/.test(toLatin(v('f-phone')))) msg = 'رقم الجوال لازم يبدأ بـ 05 ويتكون من ١٠ أرقام.';
     else if(!$('f-consent').checked) msg = 'لازم موافقة ولي الأمر عشان نكمل التسجيل.';
     if(msg){ $('formErr').textContent = msg; $('formErr').hidden = false; return; }
-    DB.pending.unshift({n:v('f-name'), a:+v('f-age'), b:v('f-branch'), parent:v('f-parent'), phone:toLatin(v('f-phone')), w:'الآن'});
+    DB.pending.unshift({id:'r' + Date.now(), n:v('f-name'), a:+v('f-age'), b:v('f-branch'), parent:v('f-parent'), phone:toLatin(v('f-phone')), w:'الآن'});
     e.target.hidden = true;
     $('regDone').innerHTML = `<strong>وصلنا طلبك.</strong><br>تسجيل ${esc(v('f-name'))} في فرع ${esc(v('f-branch'))}.<br><span class="label">في النموذج: سجّل دخول كـ "مدير النادي" وبتلقى الطلب في اللوحة.</span>`;
     $('regDone').hidden = false;
@@ -1049,7 +1073,7 @@ function bind(){
   on('payGo','click', () => {
     const k = DB.players.find(x => x.id === kidSel), items = ITEMS.filter(([key]) => payItems[key]).map(([,l]) => l);
     if (payItems.uniform) { const i = items.indexOf('بدلة'); items[i] = `بدلة (${$('uSize').value})`; }
-    const amount = payTotal(), id = Math.max(...DB.payments.map(x=>x.id)) + 1;
+    const amount = payTotal(), id = uid();
     if (payMethod === 'تحويل بنكي') {
       const f = $('rcpt').files[0];
       if (!f) { $('payErr').textContent = 'أرفق صورة إيصال التحويل عشان الإدارة تقدر تتأكد.'; $('payErr').hidden = false; return; }
@@ -1070,7 +1094,7 @@ function bind(){
   $('app').querySelectorAll('.awForm').forEach(f => f.onsubmit = e => {
     e.preventDefault();
     const type = f.dataset.type, cat = f.dataset.cat, p = pn(f.elements.pid.value), reason = f.elements.reason.value;
-    DB.awards.push({type, pid:p.id, coach:me.id, cat, label: type==='week' ? DB.week : DB.month, reason, w:'اليوم'});
+    DB.awards.push({id:'a' + Date.now(), type, pid:p.id, coach:me.id, cat, label: type==='week' ? DB.week : DB.month, reason, w:'اليوم'});
     p.notifs.unshift(type==='week'
       ? {c:'var(--orange)', i:'🏅', t:`مبروك! ${firstName(p.n)} أفضل لاعب في فئة ${cat} هالأسبوع (${reason}). الميدالية تتسلم في نهاية الأسبوع.`, w:'الآن'}
       : {c:'var(--orange)', i:'🏆', t:`ألف مبروك! ${firstName(p.n)} لاعب شهر ${DB.month} في فئة ${cat} (${reason}). يتسلم الجائزة في نهاية الشهر.`, w:'الآن'});
@@ -1111,7 +1135,7 @@ function bind(){
     if (!keys.length) { $('recErr').hidden = false; return; }
     const names = {renew:'تجديد شهري', new:'اشتراك جديد', uniform:'بدلة', socks:'شراريب'};
     const p = DB.players.find(x => x.id === $('recP').value);
-    const pay = {id: Math.max(...DB.payments.map(x=>x.id)) + 1, pid:p.id, items:keys.map(k=>names[k]), amount:keys.reduce((a,k)=>a+DB.prices[k],0), method:$('recM').value, status:'مؤكد', by:'مدير النادي', w:'الآن'};
+    const pay = {id: uid(), pid:p.id, items:keys.map(k=>names[k]), amount:keys.reduce((a,k)=>a+DB.prices[k],0), method:$('recM').value, status:'مؤكد', by:'مدير النادي', w:'الآن'};
     DB.payments.unshift(pay); markPaid(p, pay.items); receiptNotif(pay);
     payMsgAdmin = `تم تسجيل ${sar(pay.amount)} (${pay.method}) لـ ${esc(p.n)}، ووصل الإيصال لولي الأمر.`;
     render(); window.scrollTo(0,0);
@@ -1328,7 +1352,13 @@ function importRows(rows){
   const t = $('toUnassigned'); if (t) t.onclick = () => { playerFilter = 'none'; go('players'); };
 }
 
-renderChrome(); render();
+(async () => {
+  if (SESSION && SESSION.role) { me = (SESSION.roles || []).find(r => r.type === SESSION.role) || {type:'guest'}; tab = TABS[me.type][0][0]; }
+  $('app').innerHTML = '<section class="screen"><div class="card"><p class="label" style="margin:0">جاري التحميل...</p></div></section>';
+  renderChrome();
+  await loadView();
+  renderChrome(); render();
+})();
 </script>
 
 <div id="expired" hidden style="position:fixed;inset:0;z-index:9999;background:#2a1d10;color:#fbf6ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font-family:Tajawal,system-ui,sans-serif">
