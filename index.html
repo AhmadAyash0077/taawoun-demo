@@ -348,11 +348,18 @@ async function issuePins(list){
   await syncNow();
   const rows = [];
   for (const {phone, label} of list) {
-    try { const d = await api({action:'issuePin', ...authBody(), phone}); rows.push(`<div class="list-row"><div><strong>${esc(label)}</strong><div class="label phone">${d.phone}</div></div><div class="code" style="font-size:24px;letter-spacing:4px">${d.pin}</div></div>`); }
+    try {
+      const d = await api({action:'issuePin', ...authBody(), phone});
+      const msg = `السلام عليكم،\nهذا رابط تطبيق نادي رجال التعاون:\n${location.origin}\n\nادخل من "دخول" برقم جوالك: ${d.phone}\nوالرمز السري: ${d.pin}\n\nلا ترسل الرمز لأي أحد.`;
+      const wa = 'https://wa.me/966' + d.phone.slice(1) + '?text=' + encodeURIComponent(msg);
+      rows.push(`<div class="list-row" style="flex-wrap:wrap"><div><strong>${esc(label)}</strong><div class="label phone">${d.phone}</div></div>
+        <div class="row" style="gap:8px;flex:none"><div class="code" style="font-size:22px;letter-spacing:3px">${d.pin}</div>
+        <a class="btn btn-orange btn-sm" href="${wa}" target="_blank" rel="noopener">إرسال واتساب</a></div></div>`);
+    }
     catch (e) { rows.push(`<div class="err">${esc(label)}: ${esc(e.message)}</div>`); }
   }
   pinNotice = `<div class="toast"><strong>${rows.length > 1 ? 'الرموز السرية' : 'الرمز السري'}</strong><div style="margin-top:6px">${rows.join('')}</div>
-    <div class="label" style="margin-top:6px">أرسل لكل شخص رمزه بالواتساب. الرمز ما يظهر مرة ثانية، وإذا نساه اضغط "رمز جديد". يدخل من "دخول" برقم جواله وهالرمز.</div>
+    <div class="label" style="margin-top:6px">اضغط "إرسال واتساب" جنب كل شخص، ويفتح لك الواتساب برسالة جاهزة فيها الرابط ورقمه ورمزه، وتضغط إرسال. لا تخفي القائمة قبل ما ترسل للكل، لأن الرموز ما تظهر مرة ثانية. ولو أحد نسى رمزه اضغط "رمز جديد".</div>
     <button class="linkbtn" type="button" id="pinOk" style="margin-top:6px">تم، أخفِ الرموز</button></div>`;
   softRender(); window.scrollTo(0, 0);
 }
