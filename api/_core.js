@@ -75,7 +75,7 @@ export function viewFor(db, who) {
   if (who.type === 'admin') { const all = clone(db); delete all.accounts; return all; }
   const base = { week: db.week, month: db.month, prices: db.prices, support: null,
     coaches: db.coaches.map(coachPublic), players: [], parents: {}, threads: {},
-    tickets: [], payments: [], events: [], awards: [], pending: [] };
+    tickets: [], payments: [], events: [], awards: [], pending: [], coachLog: {} };
   if (who.type === 'guest') {
     base.events = db.events.filter((e) => !e.team).map(clone);
     return base;
@@ -98,6 +98,7 @@ export function viewFor(db, who) {
     const me = db.coaches.find((c) => c.id === who.id);
     base.coaches = db.coaches.map((c) => (c.id === who.id ? clone(me) : coachPublic(c)));
     base.tickets = db.tickets.filter((t) => t.coachId === who.id).map(clone);
+    base.coachLog = { [who.id]: clone((db.coachLog || {})[who.id] || []) };
     base.events = db.events.filter((e) => !e.team || e.team === who.id).map(clone);
   } else {
     base.parents[who.phone] = clone(db.parents[who.phone]);
@@ -248,5 +249,31 @@ export function applyChanges(db, who, changes) {
       putItem(next, coll, key, mergeRecord(server, before, after, r instanceof Set ? r : null));
     }
   }
+  return next;
+}
+
+// ---------- coach check-in / check-out (time comes from the server, not the phone) ----------
+export function riyadhNow(now = new Date()) {
+  const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const p = Object.fromEntries(f.formatToParts(now).map((x) => [x.type, x.value]));
+  return { d: `${p.year}-${p.month}-${p.day}`, t: `${p.hour}:${p.minute}` };
+}
+export function clockCoach(db, who, kind, now) {
+  if (who.type !== 'coach') throw httpError(403, 'تسجيل الحضور للمدربين بس.');
+  if (kind !== 'in' && kind !== 'out') throw httpError(400, 'طلب غير صحيح.');
+  const next = clone(db);
+  next.coachLog = next.coachLog || {};
+  const log = next.coachLog[who.id] = next.coachLog[who.id] || [];
+  const { d, t } = riyadhNow(now);
+  const today = log.find((x) => x.d === d);
+  if (kind === 'in') {
+    if (today) throw httpError(400, 'سجلت حضورك اليوم من قبل.');
+    log.push({ d, in: t, out: null });
+  } else {
+    if (!today) throw httpError(400, 'سجّل حضورك أول.');
+    if (today.out) throw httpError(400, 'سجلت انصرافك اليوم من قبل.');
+    today.out = t;
+  }
+  if (log.length > 400) log.splice(0, log.length - 400);
   return next;
 }

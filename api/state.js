@@ -1,5 +1,5 @@
 // Single endpoint for the shared demo: login, read my view, save my changes, reset.
-import { rolesFor, resolveIdentity, httpError, signToken, readToken, encrypt, decrypt, viewFor, applyChanges } from './_core.js';
+import { rolesFor, resolveIdentity, httpError, signToken, readToken, encrypt, decrypt, viewFor, applyChanges, clockCoach } from './_core.js';
 import seed from './_seed.js';
 import crypto from 'node:crypto';
 
@@ -131,6 +131,20 @@ export default async function handler(req, res) {
           cache = { etag, db: next };
           return res.status(200).json({ phone: target, pin });
         } catch (e) { if (!e.conflict) throw e; cache = null; console.warn('issuePin conflict', attempt); await backoff(attempt); }
+      }
+      throw httpError(409, 'التخزين مشغول، حاول مرة ثانية بعد ثواني.');
+    }
+
+    if (action === 'clock') {
+      for (let attempt = 0; attempt < 7; attempt++) {
+        const cur = await load(s);
+        const who = resolveIdentity(cur.db, phone, body.role);
+        const next = clockCoach(cur.db, who, body.kind);
+        try {
+          const etag = await s.write(next, cur.etag);
+          cache = { etag, db: next };
+          return res.status(200).json({ state: viewFor(next, who), etag });
+        } catch (e) { if (!e.conflict) throw e; cache = null; console.warn('clock conflict', attempt); await backoff(attempt); }
       }
       throw httpError(409, 'التخزين مشغول، حاول مرة ثانية بعد ثواني.');
     }
