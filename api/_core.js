@@ -75,7 +75,7 @@ export function viewFor(db, who) {
   if (who.type === 'admin') { const all = clone(db); delete all.accounts; return all; }
   const base = { week: db.week, month: db.month, prices: db.prices, support: null,
     coaches: db.coaches.map(coachPublic), players: [], parents: {}, threads: {},
-    tickets: [], payments: [], events: [], awards: [], pending: [], coachLog: {} };
+    tickets: [], payments: [], events: [], awards: [], pending: [], coachLog: {}, offers: clone(db.offers || []) };
   if (who.type === 'guest') {
     base.events = db.events.filter((e) => !e.team).map(clone);
     return base;
@@ -156,17 +156,18 @@ function mergeRecord(server, before, after, allowed) {
 
 const keyOfItem = (coll, item) => (COLL_MAP.includes(coll) ? null : item.id);
 
+const SINGLE = ['support', 'prices', 'offers']; // admin-only settings, replaced whole
 function getItem(db, coll, key) {
-  if (coll === 'support') return db.support;
+  if (SINGLE.includes(coll)) return db[coll];
   if (COLL_MAP.includes(coll)) return db[coll][key];
   return db[coll].find((x) => x.id === key);
 }
 function putItem(db, coll, key, val) {
-  if (coll === 'support') { db.support = val; return; }
+  if (SINGLE.includes(coll)) { db[coll] = val; return; }
   if (COLL_MAP.includes(coll)) { if (val === null) delete db[coll][key]; else db[coll][key] = val; return; }
   const i = db[coll].findIndex((x) => x.id === key);
   if (val === null) { if (i >= 0) db[coll].splice(i, 1); return; }
-  if (i >= 0) db[coll][i] = val; else if (coll === 'pending' || coll === 'tickets') db[coll].unshift(val); else db[coll].push(val);
+  if (i >= 0) db[coll][i] = val; else if (coll === 'pending' || coll === 'tickets' || coll === 'payments') db[coll].unshift(val); else db[coll].push(val);
 }
 
 // may this account create / change / delete this record, and which fields?
@@ -229,8 +230,14 @@ export function applyChanges(db, who, changes) {
   const next = clone(db);
   for (const ch of changes) {
     const { c: coll, k: key, before = null, after = null } = ch || {};
-    if (![...COLL_ARRAY, ...COLL_MAP, 'support'].includes(coll)) throw httpError(400, 'طلب غير صحيح.');
-    if (coll === 'support' && who.type !== 'admin') throw httpError(403, 'هذي للإدارة بس.');
+    if (![...COLL_ARRAY, ...COLL_MAP, ...SINGLE].includes(coll)) throw httpError(400, 'طلب غير صحيح.');
+    if (SINGLE.includes(coll)) {
+      if (who.type !== 'admin') throw httpError(403, 'هذي للإدارة بس.');
+      if (coll === 'prices' && (!after || typeof after !== 'object' || Array.isArray(after))) throw httpError(400, 'طلب غير صحيح.');
+      if (coll === 'offers' && !Array.isArray(after)) throw httpError(400, 'طلب غير صحيح.');
+      putItem(next, coll, key, clone(after));
+      continue;
+    }
     const server = getItem(next, coll, key) || null;
     const r = rule(next, who, coll, key, server, after);
     if (r === 'create' || (server === null && after)) {
