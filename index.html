@@ -915,15 +915,11 @@ function inviteBox(a){
         <button class="btn btn-orange btn-sm" type="button" data-inv-share>مشاركة الصورة (اختر واتساب)</button>
         <a class="btn btn-ghost btn-sm" href="${inviteWa(a)}" target="_blank" rel="noopener">فتح محادثة ولي الأمر</a>
         <a class="btn btn-ghost btn-sm" href="${v.url}" download="دعوة-${esc(firstName(p.n))}.png">تحميل الصورة</a></div>
-      <div class="label" style="margin-top:6px">الأسهل: اضغط "مشاركة الصورة" واختر واتساب ثم ولي الأمر. أو افتح محادثته وأرفق الصورة اللي حملتها.</div>` : ''}
+      <div class="label" style="margin-top:6px">تنرسل الصورة بس بدون كلام. اضغط "مشاركة الصورة" واختر واتساب ثم ولي الأمر. أو حمّل الصورة وافتح محادثته وأرفقها.</div>` : ''}
   </div>`;
 }
 const invDate = d => { if (!d) return {day:'', num:''}; const [y,m,dd] = d.split('-'); return {day: new Date(d + 'T12:00:00Z').toLocaleDateString('ar-SA-u-ca-gregory', {timeZone:'UTC', weekday:'long'}), num: `${dd} / ${m} / ${y}`}; };
-function inviteText(a){
-  const p = pn(a.pid), v = INVITE[a.id], dt = invDate(v.d);
-  return `المكرّم ولي أمر اللاعب ${p.n}\n\nنتشرف بدعوتكم لحضور تكريم لاعب الشهر، ونود إعلامكم بتكريم ابنكم ${firstName(p.n)} كأحد أفضل اللاعبين خلال الشهر، ونأمل منكم الحرص على حضوره بكامل طقم الأكاديمية (التيشيرت، الشورت، والشراب الأبيض)، دون إخباره بأنه سيُكرَّم لتكتمل فرحته.\n\n📅 ${dt.day} ${dt.num}\n🕒 ${t12(v.t)}\n📍 ${v.place}\n\nحضوركم تشريف لنا ودعماً وتحفيزاً لأبنائنا اللاعبين.\nنادي رجال التعاون`;
-}
-const inviteWa = a => { const ph = pn(a.pid)?.parent || ''; return 'https://wa.me/' + (ph ? '966' + ph.slice(1) : '') + '?text=' + encodeURIComponent(inviteText(a)); };
+const inviteWa = a => { const ph = pn(a.pid)?.parent || ''; return 'https://wa.me/' + (ph ? '966' + ph.slice(1) : ''); };
 let inviteLogo = null;
 async function drawInvite(a){
   const p = pn(a.pid), v = INVITE[a.id], dt = invDate(v.d);
@@ -1316,7 +1312,7 @@ function bind(){
     };
     const sh = box.querySelector('[data-inv-share]');
     if (sh) sh.onclick = async () => {
-      const data = {files:[v.file], text: inviteText(a)};
+      const data = {files:[v.file]};
       if (navigator.canShare && navigator.canShare({files:[v.file]})) { try { await navigator.share(data); } catch (e) {} }
       else { const l = document.createElement('a'); l.href = v.url; l.download = v.file.name; l.click(); window.open(inviteWa(a), '_blank'); }
     };
