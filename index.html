@@ -773,48 +773,132 @@ function reportData(mk){
     pendingReg: DB.pending.length,
   };
 }
+function watermarkCss(scope, page){
+  const crest = document.querySelector('.crest-img')?.src || '';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="220"><g transform="rotate(-28 180 110)" fill="#8a1c1c" font-family="Tajawal,Tahoma,sans-serif" font-weight="700" text-anchor="middle"><text x="180" y="96" font-size="17">نادي رجال التعاون</text><text x="180" y="124" font-size="11" letter-spacing="3">سري · للإدارة فقط</text></g></svg>`;
+  const pat = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  const pos = page ? 'position:fixed;inset:0' : 'position:absolute;inset:0;border-radius:18px';
+  return `${scope}{position:relative;isolation:isolate}
+    ${scope}::before{content:"";${pos};z-index:-1;pointer-events:none;background:url("${crest}") center 52%/${page ? '58%' : '70%'} no-repeat;opacity:${page ? .07 : .05};filter:grayscale(.2)}
+    ${scope}::after{content:"";${pos};z-index:-1;pointer-events:none;background:url("${pat}") 0 0/360px 220px repeat;opacity:${page ? .07 : .05}}`;
+}
+const RP_CSS = `
+.rp{display:flex;flex-direction:column;gap:14px}
+.rp-hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 20px 18px;color:#fff;background:linear-gradient(135deg,#5a1016 0%,#8a1c1c 55%,#b8740f 140%);box-shadow:0 10px 30px rgba(90,16,22,.25)}
+.rp-hero::after{content:"";position:absolute;inset:auto -60px -80px auto;width:240px;height:240px;border-radius:50%;border:28px solid rgba(255,255,255,.07)}
+.rp-hero .top{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.rp-hero img{width:52px;height:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}
+.rp-hero .kick{font-size:12px;opacity:.85;letter-spacing:.3px}
+.rp-hero h2{font-family:"Lalezar","Tajawal",sans-serif;font-weight:400;font-size:24px;margin:0;line-height:1.2;color:#fff}
+.rp-big{position:relative;z-index:1;margin-top:16px}
+.rp-big .lbl{font-size:13px;opacity:.85}
+.rp-big .val{font-family:"Lalezar","Tajawal",sans-serif;font-size:44px;line-height:1.1}
+.rp-big .val small{font-size:18px;opacity:.85;margin-inline-start:6px}
+.rp-kpis{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.rp-kpi{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px;backdrop-filter:blur(4px)}
+.rp-kpi b{display:block;font-size:20px;font-weight:800;line-height:1.2}
+.rp-kpi span{font-size:11.5px;opacity:.85}
+.rp-sec{background:var(--surface,#fff);border:1px solid var(--line,#ecdfcc);border-radius:18px;padding:16px}
+.rp-sec h3{display:flex;align-items:center;gap:8px;font-family:"Lalezar","Tajawal",sans-serif;font-weight:400;font-size:19px;margin:0 0 12px;color:var(--fg,#2a1d10)}
+.rp-sec h3::before{content:"";width:5px;height:20px;border-radius:3px;background:linear-gradient(#8a1c1c,#d48d1c)}
+.rp-sec h4{font-size:13px;color:var(--muted,#6b5a47);margin:14px 0 8px;font-weight:700}
+.rp-cols{display:grid;gap:4px}
+.rp-cols>div>h4{margin-top:14px}
+.rp-cols>div:first-child>h4{margin-top:0}
+.rp-bars{display:flex;flex-direction:column;gap:10px}
+.rp-bar .row1{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;color:var(--fg,#2a1d10)}
+.rp-bar .row1 b{font-weight:800;white-space:nowrap}
+.rp-bar .row1 em{font-style:normal;color:var(--muted,#6b5a47);font-size:12px;margin-inline-start:6px}
+.rp-track{height:10px;border-radius:5px;background:var(--soft,#f5ecdd);margin-top:5px;overflow:hidden}
+.rp-fill{height:100%;border-radius:5px;background:var(--rp-bar,#8a1c1c)}
+.rp-stack{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden;margin-top:6px;background:var(--soft,#f5ecdd)}
+.rp-stack i{display:block;height:100%}
+.rp-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted,#6b5a47);margin-bottom:10px}
+.rp-legend span{display:inline-flex;align-items:center;gap:5px}
+.rp-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.rp-list .it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line,#ecdfcc);font-size:14px}
+.rp-list .it:first-child{border-top:none;padding-top:0}
+.rp-list .sub{font-size:12px;color:var(--muted,#6b5a47)}
+.rp-amt{font-weight:800;color:var(--bad,#ad2323);white-space:nowrap}
+.rp-coach{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 0;border-top:1px solid var(--line,#ecdfcc)}
+.rp-coach:first-child{border-top:none;padding-top:0}
+.rp-coach .nm{font-weight:800;font-size:14.5px;color:var(--fg,#2a1d10)}
+.rp-coach .meta{font-size:12px;color:var(--muted,#6b5a47)}
+.rp-coach .pct{grid-row:span 2;align-self:center;font-family:"Lalezar","Tajawal",sans-serif;font-size:26px;color:var(--rp-bar,#8a1c1c)}
+.rp-medal{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line,#ecdfcc);font-size:14px}
+.rp-medal:first-child{border-top:none}
+.rp-medal .m{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f6d27a,#d48d1c);font-size:17px;flex:none}
+.rp-empty{color:var(--muted,#6b5a47);font-size:13px;margin:0}
+.rp-foot{font-size:11.5px;color:var(--muted,#6b5a47);text-align:center}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rp{--rp-bar:#e0a040}}
+:root[data-theme="dark"] .rp{--rp-bar:#e0a040}
+`;
 function reportHtml(mk){
   const r = reportData(mk);
-  const tbl = (head, rows) => rows.length ? `<table class="t"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p class="label" style="margin:0">ما فيه بيانات.</p>';
-  const sec = (t, body) => `<div class="card rep"><h3 style="margin-bottom:8px">${t}</h3>${body}</div>`;
-  return [
-    sec('الإيرادات · ' + monthName(mk), `<div class="grid2"><div class="mtile"><span class="label">المحصّل</span><b class="num">${sar(r.total)}</b></div><div class="mtile"><span class="label">عدد الدفعات</span><b class="num">${ar(r.count)}</b></div>
-      <div class="mtile"><span class="label">مبالغ باقية على اللاعبين</span><b class="num" style="color:var(--bad)">${sar(r.owingTotal)}</b></div><div class="mtile"><span class="label">دفعات معلّقة</span><b class="num">${ar(r.pending.length)}</b></div></div>
-      <div style="margin-top:10px">${tbl(['طريقة الدفع','المبلغ'], r.byMethod.map(([k,v]) => [esc(k), sar(v)]))}</div>
-      <div style="margin-top:10px">${tbl(['النوع','المبلغ'], r.byKind.map(([k,v]) => [esc(k), sar(v)]))}</div>
-      <div style="margin-top:10px">${tbl(['الفرع','المبلغ'], r.byBranch.map(([k,v]) => [esc(k), sar(v)]))}</div>`),
-    sec('مبالغ باقية', tbl(['اللاعب','الفرع','الباقي'], r.owing.map(x => [esc(x.p.n), esc(x.p.b), sar(x.bal)]))),
-    sec('الاشتراكات حسب الفرع', tbl(['الفرع','اللاعبين','مدفوع','جزئي','متأخر'], r.subs.map(([b,n,ok,w,bad]) => [esc(b), ar(n), ar(ok), ar(w), ar(bad)]))),
-    sec('اللاعبين حسب الفئة', tbl(['الفئة','العدد'], r.cats.map(([c,n]) => [esc(c), ar(n)])) + `<p class="label" style="margin:8px 0 0">بدون مدرب: ${ar(r.noCoach)} · طلبات تسجيل جديدة: ${ar(r.pendingReg)}</p>`),
-    sec('المدربين', tbl(['المدرب','اللاعبين','حضور اللاعبين','أيام حضوره','ساعاته'], r.coaches.map(([n,c,a,d,m]) => [esc(n), ar(c), ar(a) + '٪', ar(d), hrs(m)]))),
-    sec('لاعبين الشهر', tbl(['اللاعب','الفئة','الشهر'], r.awards.map(a => [esc(pn(a.pid)?.n || '—'), esc(catOf(a)), esc(a.label)]))),
-  ].join('');
+  const pct = (v, t) => t ? Math.round(v / t * 100) : 0;
+  const bars = (rows, total, fmt = sar) => rows.length ? `<div class="rp-bars">${rows.map(([k,v]) => { const w = Math.max(2, pct(v, Math.max(...rows.map(x => x[1])))); return `<div class="rp-bar" title="${esc(k)}: ${fmt(v)}"><div class="row1"><span>${esc(k)}</span><span><b>${fmt(v)}</b>${total ? `<em>${ar(pct(v, total))}٪</em>` : ''}</span></div><div class="rp-track"><div class="rp-fill" style="width:${w}%"></div></div></div>`; }).join('')}</div>` : '<p class="rp-empty">ما فيه دفعات في هذا الشهر.</p>';
+  const sec = (t, body) => `<section class="rp-sec">${t ? `<h3>${t}</h3>` : ''}${body}</section>`;
+  const totalPlayers = DB.players.length;
+  const subsLegend = `<div class="rp-legend"><span><i style="background:var(--ok,#2e7d4f)"></i>مدفوع</span><span><i style="background:var(--warn,#b36b00)"></i>دفع جزئي</span><span><i style="background:var(--bad,#ad2323)"></i>متأخر</span></div>`;
+  const subs = r.subs.filter(x => x[1]).map(([b,n,ok,w,bad]) => `<div class="rp-bar" style="margin-top:12px"><div class="row1"><span>${esc(b)}</span><span class="sub" style="color:var(--muted,#6b5a47);font-size:12px">${ar(n)} لاعب · مدفوع ${ar(ok)} · جزئي ${ar(w)} · متأخر ${ar(bad)}</span></div>
+    <div class="rp-stack" title="${esc(b)}">${ok ? `<i style="width:${pct(ok,n)}%;background:var(--ok,#2e7d4f)"></i>` : ''}${w ? `<i style="width:${pct(w,n)}%;background:var(--warn,#b36b00)"></i>` : ''}${bad ? `<i style="width:${pct(bad,n)}%;background:var(--bad,#ad2323)"></i>` : ''}</div></div>`).join('');
+  return `<div class="rp">
+    <div class="rp-hero">
+      <div class="top"><img src="${document.querySelector('.crest-img')?.src || ''}" alt=""><div><div class="kick">التقرير الشهري · نادي رجال التعاون</div><h2>${monthName(mk)}</h2></div></div>
+      <div class="rp-big"><div class="lbl">إجمالي المحصّل</div><div class="val num">${ar(r.total.toLocaleString('en'))}<small>ريال</small></div></div>
+      <div class="rp-kpis">
+        <div class="rp-kpi"><b class="num">${ar(r.count)}</b><span>دفعة مؤكدة</span></div>
+        <div class="rp-kpi"><b class="num">${ar(r.owingTotal)}</b><span>ريال باقية على اللاعبين</span></div>
+        <div class="rp-kpi"><b class="num">${ar(totalPlayers)}</b><span>لاعب مسجل</span></div>
+      </div>
+    </div>
+    ${sec('الإيرادات', `<div class="rp-cols"><div><h4>حسب طريقة الدفع</h4>${bars(r.byMethod, r.total)}</div><div><h4>حسب النوع</h4>${bars(r.byKind, r.total)}</div><div><h4>حسب الفرع</h4>${bars(r.byBranch, r.total)}</div></div>
+      ${r.pending.length ? `<p class="rp-empty" style="margin-top:12px">فيه ${ar(r.pending.length)} دفعات بانتظار التأكيد، ما دخلت في المجموع.</p>` : ''}`)}
+    ${sec('الاشتراكات حسب الفرع', subsLegend + (subs || '<p class="rp-empty">ما فيه لاعبين.</p>'))}
+    ${sec('مبالغ باقية على اللاعبين', r.owing.length ? `<div class="rp-list">${r.owing.map(x => `<div class="it"><div><div style="font-weight:700">${esc(x.p.n)}</div><div class="sub">${esc(x.p.b)} · ${esc(x.p.cat)}</div></div><span class="rp-amt num">${sar(x.bal)}</span></div>`).join('')}</div>` : '<p class="rp-empty">ما فيه مبالغ باقية. كل اللاعبين مسددين.</p>')}
+    ${sec('المدربين', r.coaches.length ? r.coaches.map(([n,c,a,d,m]) => `<div class="rp-coach"><div class="nm">${esc(n)}</div><div class="pct num" title="متوسط حضور لاعبيه">${ar(a)}٪</div><div class="meta">${ar(c)} لاعب · حضر ${ar(d)} يوم هذا الشهر${m ? ' · ' + hrs(m) : ''}</div></div>`).join('') + '<p class="rp-empty" style="margin-top:8px">النسبة على اليسار: متوسط حضور لاعبي المدرب.</p>' : '<p class="rp-empty">ما فيه مدربين.</p>')}
+    ${sec('اللاعبين حسب الفئة', bars(r.cats, totalPlayers, n => ar(n) + ' لاعب') + `<p class="rp-empty" style="margin-top:10px">بدون مدرب: ${ar(r.noCoach)} · طلبات تسجيل جديدة: ${ar(r.pendingReg)}</p>`)}
+    ${sec('لاعبين الشهر', r.awards.length ? r.awards.slice().reverse().map(a => `<div class="rp-medal"><span class="m">🏆</span><div><div style="font-weight:700">${esc(pn(a.pid)?.n || '—')}</div><div class="sub" style="font-size:12px;color:var(--muted,#6b5a47)">فئة ${esc(catOf(a))} · ${esc(a.label)}</div></div></div>`).join('') : '<p class="rp-empty">ما فيه اختيارات للحين.</p>')}
+    <div class="rp-foot">صدر في ${dayName(todayKey())} · بيانات سرية خاصة بإدارة النادي</div>
+  </div>`;
 }
 S.reports = () => {
   const months = new Set([todayKey().slice(0,7)]);
   DB.payments.forEach(x => x.d && months.add(x.d.slice(0,7)));
   const mk = reportMonth && months.has(reportMonth) ? reportMonth : todayKey().slice(0,7);
-  return `<section class="screen">
-    <div class="card"><div class="row between"><h3>التقارير</h3>
-      <select id="repMonth" class="search" style="width:auto" aria-label="الشهر">${[...months].sort().reverse().map(x => `<option value="${x}" ${x===mk?'selected':''}>${monthName(x)}</option>`).join('')}</select></div>
-      <button class="btn btn-ghost btn-sm" type="button" id="repPrint" style="margin-top:10px">حفظ التقرير PDF / طباعة</button></div>
+  return `<section class="screen"><style>${RP_CSS}${watermarkCss('.screen .rp', false)} .screen .rp .rp-sec{background:color-mix(in srgb,var(--surface) 86%,transparent)}</style>
+    <div class="row" style="gap:8px;flex-wrap:nowrap">
+      <select id="repMonth" class="search" style="flex:1" aria-label="الشهر">${[...months].sort().reverse().map(x => `<option value="${x}" ${x===mk?'selected':''}>${monthName(x)}</option>`).join('')}</select>
+      <button class="btn btn-orange btn-sm" type="button" id="repPrint" style="flex:none">حفظ PDF</button></div>
     ${reportHtml(mk)}
   </section>`;
 };
 function printReport(){
   const mk = $('repMonth')?.value || todayKey().slice(0,7);
   const w = window.open('', '_blank'); if (!w) { alertBox('المتصفح منع فتح الصفحة. اسمح بالنوافذ المنبثقة وجرب مرة ثانية.'); return; }
-  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>تقرير ${monthName(mk)}</title><style>
-    body{font-family:system-ui,"Segoe UI",Tahoma,sans-serif;margin:24px;color:#2a1d10} h1{font-size:20px;margin:0 0 4px} h3{font-size:16px;margin:0 0 8px;color:#8a1c1c}
-    .rep{border:1px solid #e5d9cc;border-radius:10px;padding:12px;margin-top:14px;break-inside:avoid} .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    .mtile{background:#fbf6ee;border-radius:8px;padding:8px;display:flex;flex-direction:column} .label{color:#6b5a47;font-size:12px}
-    table{width:100%;border-collapse:collapse;font-size:13px} th{background:#8a1c1c;color:#fff;padding:6px;text-align:right} td{padding:6px;border-bottom:1px solid #ddd}
-    button{margin-top:16px;padding:10px 18px;font-size:15px} @media print{button{display:none}}
-  </style><h1>تقرير نادي رجال التعاون · ${monthName(mk)}</h1><div class="label">تاريخ الطباعة: ${dayName(todayKey())}</div>${reportHtml(mk).replace(/var\(--bad\)/g,'#ad2323')}
-  <button onclick="print()">حفظ PDF / طباعة</button></html>`);
-  w.document.close(); setTimeout(() => { try { w.print(); } catch {} }, 400);
+  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير ${monthName(mk)} · نادي رجال التعاون</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap">
+  <style>
+    @page{size:A4;margin:12mm}
+    html{color-scheme:light} body{margin:0 auto;max-width:760px;padding:16px;background:#fff;color:#2a1d10;font-family:"Tajawal",system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    ${RP_CSS}
+    .rp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .rp-hero,.rp-foot{grid-column:1/-1} .rp-sec{break-inside:avoid}
+    .rp-sec:nth-of-type(1),.rp-sec:nth-of-type(2){grid-column:1/-1}
+    .rp-cols{grid-template-columns:repeat(3,1fr);gap:20px} .rp-cols>div>h4{margin-top:0}
+    ${watermarkCss('body', true)}
+    html{background:#fff} body{background:transparent} .rp-sec{background:rgba(255,255,255,.8)}
+    .bar{position:sticky;top:0;display:flex;justify-content:center;padding:10px;background:#fff;z-index:2}
+    .bar button{font:inherit;font-weight:700;padding:10px 22px;border-radius:99px;border:0;background:#8a1c1c;color:#fff}
+    @media print{.bar{display:none} body{padding:0}}
+    @media (max-width:600px){.rp{grid-template-columns:1fr}}
+  </style><div class="bar"><button onclick="print()">حفظ PDF / طباعة</button></div>${reportHtml(mk)}</html>`);
+  w.document.close();
+  const go = () => { try { w.print(); } catch {} };
+  const imgs = [...w.document.images].map(i => i.complete ? null : new Promise(ok => { i.onload = i.onerror = ok; })).filter(Boolean);
+  Promise.all([...imgs, w.document.fonts ? w.document.fonts.ready : null]).then(() => setTimeout(go, 300));
 }
-let restOpen = null, priceMsg = '';
+let restOpen = null, priceMsg = '', recDueEdited = false;
 function pricesCard(){
   const offers = DB.offers || [];
   return `<div class="card"><h3 style="margin-bottom:4px">الأسعار والعروض</h3>
@@ -866,8 +950,10 @@ S.payments = () => {
         <div class="field"><label for="recP">اللاعب</label><select id="recP">${DB.players.map(p => `<option value="${p.id}">${esc(p.n)} · ${p.b}</option>`).join('')}</select></div>
         <div class="field"><label for="recSub">الاشتراك</label><select id="recSub"><option value="">بدون اشتراك</option>${subOptions(true).map(o => `<option value="${o.k}" ${o.k==='renew'?'selected':''}>${esc(o.l)} · ${sar(o.price)}${o.months>1?' · '+ar(o.months)+' شهور':''}</option>`).join('')}</select></div>
         <div>${EXTRAS.map(([k,l]) => `<div class="item"><label><input type="checkbox" class="recItem" value="${k}">${l}</label><span class="num">${sar(price(k))}</span></div>`).join('')}
-          <div class="total"><span>المطلوب</span><span class="num" id="recDue"></span></div></div>
-        <div class="field"><label for="recPaid">المبلغ المدفوع</label><input id="recPaid" type="number" inputmode="numeric" min="1" dir="ltr" placeholder="اتركه فاضي إذا دفع كامل"><div class="label" id="recRest"></div></div>
+        </div>
+        <div class="grid2"><div class="field"><label for="recDueIn">المبلغ المطلوب</label><input id="recDueIn" type="number" inputmode="numeric" min="0" dir="ltr"><div class="label" id="recDueHint"></div></div>
+          <div class="field"><label for="recPaid">المبلغ المدفوع</label><input id="recPaid" type="number" inputmode="numeric" min="1" dir="ltr" placeholder="كامل"></div></div>
+        <div class="label" id="recRest" style="margin-top:-4px"></div>
         <div class="field"><label for="recM">طريقة الدفع</label><select id="recM"><option>كاش</option><option>شبكة (مدى)</option><option>تحويل بنكي</option></select></div>
         <div id="recErr" class="err" hidden></div>
         <button class="btn btn-orange" type="submit">تسجيل وإرسال الإيصال</button>
@@ -1578,24 +1664,27 @@ function bind(){
   const recCalc = () => {
     if (!$('recForm')) return null;
     const so = subOf($('recSub').value, true), extras = [...$('app').querySelectorAll('.recItem:checked')].map(c => c.value);
-    const due = (so?.price || 0) + extras.reduce((a,k) => a + price(k), 0);
+    const auto = (so?.price || 0) + extras.reduce((a,k) => a + price(k), 0);
+    if (!recDueEdited) $('recDueIn').value = auto || '';
+    const due = Math.round(Number($('recDueIn').value) || 0);
+    $('recDueHint').textContent = recDueEdited && due !== auto ? `السعر المعتاد ${sar(auto)}` : 'تقدر تغيّره لهذا اللاعب';
     const paidRaw = $('recPaid').value.trim(), paid = paidRaw === '' ? due : Math.round(Number(paidRaw));
-    $('recDue').textContent = sar(due);
     $('recRest').textContent = paidRaw !== '' && paid < due && paid > 0 ? `الباقي عليه ${sar(due - paid)}، ويتسجل عليه.` : '';
     return {so, extras, due, paid, paidRaw};
   };
-  recCalc();
+  recDueEdited = false; recCalc();
   ['recSub','recPaid'].forEach(id => on(id, 'input', recCalc));
+  on('recDueIn', 'input', () => { recDueEdited = true; recCalc(); });
   $('app').querySelectorAll('.recItem').forEach(c => c.addEventListener('change', recCalc));
   on('recForm','submit', e => {
     e.preventDefault();
     const r = recCalc(), err = m => { $('recErr').textContent = m; $('recErr').hidden = false; };
-    if (!r.due) return err('اختر اشتراك أو شي واحد على الأقل.');
+    if (!r.due) return err('اكتب المبلغ المطلوب.');
     if (!(r.paid > 0)) return err('اكتب المبلغ المدفوع.');
     if (r.paid > r.due) return err(`المبلغ المدفوع أكثر من المطلوب (${sar(r.due)}).`);
     const names = {uniform:'بدلة', socks:'شراريب'};
     const p = DB.players.find(x => x.id === $('recP').value);
-    const pay = {id: uid(), pid:p.id, items:[...(r.so ? [r.so.l] : []), ...r.extras.map(k => names[k])], amount:r.paid, due:r.due, rest:r.due - r.paid,
+    const pay = {id: uid(), pid:p.id, items:[...(r.so ? [r.so.l] : []), ...r.extras.map(k => names[k])].concat(r.so || r.extras.length ? [] : ['دفعة']), amount:r.paid, due:r.due, rest:r.due - r.paid,
       months: r.so ? r.so.months : 0, method:$('recM').value, status:'مؤكد', by:'مدير النادي', w:'الآن', d:todayKey()};
     DB.payments.unshift(pay); markPaid(p, pay); receiptNotif(pay);
     if (pay.rest > 0) p.notifs.unshift({c:'var(--warn)', i:'!', t:`باقي عليكم ${sar(pay.rest)} من دفعة #${ar(pay.id)}. تقدرون تكملونها في الفرع.`, w:'الآن'});
