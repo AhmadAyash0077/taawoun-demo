@@ -895,6 +895,101 @@ function playerAwardsCard(k){
     ${mine.length ? mine.slice().reverse().map(a => `<div class="honor"><span class="medal ${a.type==='month'?'gold':''}">${a.type==='month'?'🏆':'🏅'}</span><div><strong>${a.type==='month'?'لاعب الشهر':'أفضل لاعب في الأسبوع'}</strong><div class="label">${esc(a.label)} · ${esc(a.reason)}</div></div></div>`).join('') : '<p class="label" style="margin:6px 0 0">ما فيه ميداليات للحين. كل أسبوع فيه فرصة!</p>'}
     <label class="row" style="gap:8px;font-size:13px;flex-wrap:nowrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><input type="checkbox" id="honorToggle" ${par.honor?'checked':''} style="flex:none"><span>أوافق على ظهور اسم ابني في لوحة الشرف لأهالي النادي إذا فاز</span></label></div>`;
 }
+
+// ---------- player-of-the-month invitation to the parent ----------
+const INVITE = {};
+function inviteBox(a){
+  const p = pn(a.pid); if (!p) return '';
+  const c = DB.coaches.find(x => x.id === me.id) || {};
+  const v = INVITE[a.id] = INVITE[a.id] || {d:'', t:'', place:'فرع ' + (c.b || p.b || '')};
+  return `<div class="invite" data-aw="${a.id}" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
+    <strong style="font-size:14px">دعوة ولي الأمر لحضور التكريم</strong>
+    <div class="label" style="margin:2px 0 6px">تطلع صورة دعوة باسم ${esc(firstName(p.n))}، وترسلها لولي أمره بالواتساب.</div>
+    <div class="grid2"><div class="field"><label>اليوم</label><input type="date" data-inv="d" value="${v.d}"></div>
+      <div class="field"><label>الوقت</label><input type="time" data-inv="t" value="${v.t}"></div></div>
+    <div class="field"><label>المكان</label><input data-inv="place" value="${esc(v.place)}"></div>
+    ${v.err ? `<div class="err">${esc(v.err)}</div>` : ''}
+    <button class="btn btn-orange btn-sm" type="button" data-inv-make style="width:100%">${v.url ? 'تحديث الدعوة' : 'تجهيز الدعوة'}</button>
+    ${v.url ? `<img src="${v.url}" alt="دعوة حضور تكريم ${esc(p.n)}" style="width:100%;border-radius:12px;margin-top:10px;border:1px solid var(--line)">
+      <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button class="btn btn-orange btn-sm" type="button" data-inv-share>مشاركة الصورة (اختر واتساب)</button>
+        <a class="btn btn-ghost btn-sm" href="${inviteWa(a)}" target="_blank" rel="noopener">فتح محادثة ولي الأمر</a>
+        <a class="btn btn-ghost btn-sm" href="${v.url}" download="دعوة-${esc(firstName(p.n))}.png">تحميل الصورة</a></div>
+      <div class="label" style="margin-top:6px">الأسهل: اضغط "مشاركة الصورة" واختر واتساب ثم ولي الأمر. أو افتح محادثته وأرفق الصورة اللي حملتها.</div>` : ''}
+  </div>`;
+}
+const invDate = d => { if (!d) return {day:'', num:''}; const [y,m,dd] = d.split('-'); return {day: new Date(d + 'T12:00:00Z').toLocaleDateString('ar-SA-u-ca-gregory', {timeZone:'UTC', weekday:'long'}), num: `${dd} / ${m} / ${y}`}; };
+function inviteText(a){
+  const p = pn(a.pid), v = INVITE[a.id], dt = invDate(v.d);
+  return `المكرّم ولي أمر اللاعب ${p.n}\n\nنتشرف بدعوتكم لحضور تكريم لاعب الشهر، ونود إعلامكم بتكريم ابنكم ${firstName(p.n)} كأحد أفضل اللاعبين خلال الشهر، ونأمل منكم الحرص على حضوره بكامل طقم الأكاديمية (التيشيرت، الشورت، والشراب الأبيض)، دون إخباره بأنه سيُكرَّم لتكتمل فرحته.\n\n📅 ${dt.day} ${dt.num}\n🕒 ${t12(v.t)}\n📍 ${v.place}\n\nحضوركم تشريف لنا ودعماً وتحفيزاً لأبنائنا اللاعبين.\nنادي رجال التعاون`;
+}
+const inviteWa = a => { const ph = pn(a.pid)?.parent || ''; return 'https://wa.me/' + (ph ? '966' + ph.slice(1) : '') + '?text=' + encodeURIComponent(inviteText(a)); };
+let inviteLogo = null;
+async function drawInvite(a){
+  const p = pn(a.pid), v = INVITE[a.id], dt = invDate(v.d);
+  await Promise.all(['110px Lalezar', '700 40px Tajawal', '500 30px Tajawal'].map(f => document.fonts.load(f, 'دعوة'))).catch(() => {});
+  if (!inviteLogo) inviteLogo = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'icons/logo-invite.png'; });
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d'), RED = '#7d1a22', DARK = '#5a1016', INK = '#2a1d10';
+  x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#ffffff'); bg.addColorStop(1, '#f1ecea'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  // top & bottom bands
+  x.fillStyle = RED; x.beginPath(); x.moveTo(0,0); x.lineTo(W,0); x.lineTo(W,70); x.lineTo(W*0.66,70); x.lineTo(W*0.6,150); x.lineTo(W*0.4,150); x.lineTo(W*0.34,70); x.lineTo(0,70); x.closePath(); x.fill();
+  x.fillStyle = DARK; x.beginPath(); x.moveTo(0,70); x.lineTo(W*0.34,70); x.lineTo(W*0.22,0); x.lineTo(0,0); x.fill(); x.beginPath(); x.moveTo(W,70); x.lineTo(W*0.66,70); x.lineTo(W*0.78,0); x.lineTo(W,0); x.fill();
+  x.fillStyle = RED; x.fillRect(0, H-80, W, 80); x.fillStyle = DARK; x.beginPath(); x.moveTo(0,H-80); x.lineTo(W*0.25,H-80); x.lineTo(W*0.18,H-130); x.lineTo(0,H-130); x.fill(); x.beginPath(); x.moveTo(W,H-80); x.lineTo(W*0.75,H-80); x.lineTo(W*0.82,H-130); x.lineTo(W,H-130); x.fill();
+  // logo
+  const lh = 190, lw = inviteLogo.width * lh / inviteLogo.height; x.drawImage(inviteLogo, (W-lw)/2, 40, lw, lh);
+  const line = (y, w) => { x.strokeStyle = RED; x.lineWidth = 2; x.beginPath(); x.moveTo(W/2 - w, y); x.lineTo(W/2 - w + 200, y); x.moveTo(W/2 + w, y); x.lineTo(W/2 + w - 200, y); x.stroke(); };
+  x.fillStyle = RED; x.font = '700 40px Tajawal'; x.fillText('نادي رجال التعاون', W/2, 268); line(268, 400);
+  x.font = '120px Lalezar'; x.fillText('دعوة حضور', W/2, 370);
+  // ribbon
+  const rib = (y, w, h, t, f) => { x.fillStyle = RED; x.beginPath(); x.moveTo(W/2-w/2-25, y+h); x.lineTo(W/2-w/2, y); x.lineTo(W/2+w/2+25, y); x.lineTo(W/2+w/2, y+h); x.closePath(); x.fill(); x.fillStyle = '#fff'; x.font = f; x.fillText(t, W/2, y + h/2 + 3); };
+  rib(440, 360, 72, 'لأولياء الأمور', '54px Lalezar');
+  // card
+  const cx = 70, cy = 545, cw = W-140, ch = 470;
+  x.save(); x.shadowColor = 'rgba(90,16,22,.18)'; x.shadowBlur = 24; x.fillStyle = '#fff'; x.beginPath(); x.roundRect(cx, cy, cw, ch, 28); x.fill(); x.restore();
+  x.strokeStyle = RED; x.lineWidth = 3; x.beginPath(); x.roundRect(cx, cy, cw, ch, 28); x.stroke();
+  x.fillStyle = RED; x.font = '700 38px Tajawal'; x.fillText('المكرّم ولي أمر اللاعب', W/2, cy + 52);
+  let nf = 64; do { x.font = `${nf}px Lalezar`; nf -= 4; } while (x.measureText(p.n).width > cw - 80 && nf > 30);
+  x.fillStyle = DARK; x.fillText(p.n, W/2, cy + 122);
+  x.strokeStyle = RED; x.lineWidth = 1.5; x.beginPath(); x.moveTo(W/2-220, cy+168); x.lineTo(W/2+220, cy+168); x.stroke();
+  const body = `نتشرف بدعوتكم لحضور تكريم لاعب الشهر، ونود إعلامكم بتكريم ابنكم كأحد أفضل اللاعبين خلال الشهر، ونأمل منكم الحرص على حضوره بكامل طقم الأكاديمية (التيشيرت، الشورت، والشراب الأبيض)، دون إخباره بأنه سيُكرَّم لتكتمل فرحته.`;
+  x.fillStyle = INK; x.font = '500 30px Tajawal';
+  const lines = []; let cur = ''; for (const w of body.split(' ')) { const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > cw - 90) { lines.push(cur); cur = w; } else cur = t; } lines.push(cur);
+  lines.forEach((l, i) => x.fillText(l, W/2, cy + 215 + i * 46));
+  x.fillStyle = RED; x.font = '700 31px Tajawal'; x.fillText('حضوركم تشريف لنا ودعماً وتحفيزاً لأبنائنا اللاعبين.', W/2, cy + ch - 40);
+  rib(1048, 300, 60, 'بيانات اللقاء', '42px Lalezar');
+  // details row: date, time, place
+  const tW = v.t ? (([h, m]) => `${(h % 12) || 12}:${String(m).padStart(2,'0')} ${h < 12 ? 'ص' : 'م'}`)(v.t.split(':').map(Number)) : '';
+  const icon = (k, cx0, cy0) => {
+    x.strokeStyle = '#fff'; x.fillStyle = '#fff'; x.lineWidth = 4; x.lineCap = 'round';
+    if (k === 'cal') { x.beginPath(); x.roundRect(cx0-22, cy0-18, 44, 40, 5); x.stroke(); x.fillRect(cx0-22, cy0-18, 44, 10);
+      x.beginPath(); x.moveTo(cx0-11, cy0-26); x.lineTo(cx0-11, cy0-14); x.moveTo(cx0+11, cy0-26); x.lineTo(cx0+11, cy0-14); x.stroke();
+      for (let r = 0; r < 2; r++) for (let q = 0; q < 3; q++) x.fillRect(cx0-15 + q*12, cy0-1 + r*11, 6, 6); }
+    if (k === 'clock') { x.beginPath(); x.arc(cx0, cy0, 23, 0, Math.PI*2); x.stroke(); x.beginPath(); x.moveTo(cx0, cy0); x.lineTo(cx0, cy0-14); x.moveTo(cx0, cy0); x.lineTo(cx0+11, cy0+6); x.stroke(); }
+    if (k === 'pin') { x.beginPath(); x.arc(cx0, cy0-8, 17, Math.PI*0.8, Math.PI*2.2); x.lineTo(cx0, cy0+24); x.closePath(); x.stroke(); x.beginPath(); x.arc(cx0, cy0-8, 6, 0, Math.PI*2); x.fill(); }
+  };
+  const items = [['cal', dt.day, dt.num], ['clock', tW, ''], ['pin', v.place, '']];
+  items.forEach(([ic, a1, a2], i) => {
+    const R = W - 50 - i * 330, col = R - 52, y = 1178;
+    x.fillStyle = RED; x.beginPath(); for (let k = 0; k < 6; k++) { const ang = Math.PI/6 + k*Math.PI/3; x.lineTo(col + 50*Math.cos(ang), y + 50*Math.sin(ang)); } x.closePath(); x.fill();
+    icon(ic, col, y);
+    x.fillStyle = INK; x.textAlign = 'right'; let f = 30; x.font = `700 ${f}px Tajawal`;
+    while (x.measureText(a1).width > 200 && f > 24) { f -= 2; x.font = `700 ${f}px Tajawal`; }
+    if (!a2 && x.measureText(a1).width > 200) {
+      const ws = a1.split(' '); let l1 = ''; while (ws.length && x.measureText((l1 + ' ' + ws[0]).trim()).width <= 200) l1 = (l1 + ' ' + ws.shift()).trim();
+      if (!l1) l1 = ws.shift(); const l2 = ws.join(' ');
+      while (x.measureText(l2).width > 200 && f > 16) { f -= 2; x.font = `700 ${f}px Tajawal`; }
+      x.fillText(l1, col - 64, y - 18); x.fillText(l2, col - 64, y + 20);
+    } else x.fillText(a1, col - 64, a2 ? y - 20 : y);
+    if (a2) { x.font = '700 28px Tajawal'; x.direction = 'ltr'; x.textAlign = 'right'; x.fillText(a2, col - 64, y + 22); x.direction = 'rtl'; }
+    x.textAlign = 'center';
+  });
+  x.fillStyle = '#fff'; x.font = '700 32px Tajawal'; x.fillText('★  تنمية • انضباط • روح الفريق  ★', W/2, H - 40);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+  if (v.url) URL.revokeObjectURL(v.url);
+  v.file = new File([blob], `invite-${a.id}.png`, {type:'image/png'}); v.url = URL.createObjectURL(blob);
+}
 function catOf(a){ return a.cat || pn(a.pid)?.cat || ''; }
 const medalsInMonth = id => DB.awards.filter(a => a.type==='week' && a.pid===id && a.label.includes(DB.month)).length;
 function myGroups(){ const g = {}; myPlayers().forEach(p => (g[p.cat] = g[p.cat] || []).push(p)); return Object.entries(g).sort(); }
@@ -906,7 +1001,7 @@ function coachWeekCard(){
     const mo = DB.awards.find(a => a.type==='month' && a.label===DB.month && a.coach===me.id && catOf(a)===cat);
     const cnt = id => DB.awards.filter(a => a.type==='week' && a.pid===id).length;
     const cands = ps.slice().sort((x,y) => (medalsInMonth(y.id) - medalsInMonth(x.id)) || (attRate(y.att) - attRate(x.att)));
-    const done = (a, gold, title) => { const p = pn(a.pid); return `<div class="honor"><span class="medal ${gold?'gold':''}">${gold?'🏆':'🏅'}</span><div><strong>${esc(p?.n)}</strong><div class="label">${title} · ${esc(a.reason)}</div></div><span class="chip ok">معتمد</span></div>`; };
+    const done = (a, gold, title) => { const p = pn(a.pid); return `<div class="honor"><span class="medal ${gold?'gold':''}">${gold?'🏆':'🏅'}</span><div><strong>${esc(p?.n)}</strong><div class="label">${title} · ${esc(a.reason)}</div></div><span class="chip ok">معتمد</span></div>${gold ? inviteBox(a) : ''}`; };
     return `<div class="card"><div class="row between"><h3>جوائز فئة ${cat}</h3><span class="label num">${ar(ps.length)} لاعب</span></div>
       <div class="ticket"><strong>🏅 أفضل لاعب في الأسبوع</strong><span class="label">${DB.week}</span>
         ${wk ? done(wk, false, DB.week) : `<form class="awForm" data-type="week" data-cat="${cat}" novalidate style="gap:8px">
@@ -1209,6 +1304,23 @@ function bind(){
   on('pinOk','click', () => { pinNotice = ''; render(); });
   on('pinPrint','click', printPins);
   on('clockPrint','click', printClock);
+  $('app').querySelectorAll('.invite').forEach(box => {
+    const id = box.dataset.aw, v = INVITE[id], a = DB.awards.find(x => x.id === id);
+    box.querySelectorAll('[data-inv]').forEach(i => i.addEventListener('input', () => { v[i.dataset.inv] = i.value; }));
+    const mk = box.querySelector('[data-inv-make]');
+    if (mk) mk.onclick = async () => {
+      if (!v.d || !v.t || !v.place.trim()) { v.err = 'حدد اليوم والوقت والمكان.'; softRender(); return; }
+      v.err = ''; mk.disabled = true; mk.textContent = 'جاري التجهيز...';
+      try { await drawInvite(a); } catch (e) { v.err = 'ما قدرت أجهز الصورة. جرب مرة ثانية.'; }
+      softRender();
+    };
+    const sh = box.querySelector('[data-inv-share]');
+    if (sh) sh.onclick = async () => {
+      const data = {files:[v.file], text: inviteText(a)};
+      if (navigator.canShare && navigator.canShare({files:[v.file]})) { try { await navigator.share(data); } catch (e) {} }
+      else { const l = document.createElement('a'); l.href = v.url; l.download = v.file.name; l.click(); window.open(inviteWa(a), '_blank'); }
+    };
+  });
   on('clockMonth','change', e => { clockMonth = e.target.value; softRender(); });
   $('app').querySelectorAll('[data-clock]').forEach(b => b.onclick = async () => {
     b.disabled = true; b.textContent = 'جاري التسجيل...'; clockMsg = '';
