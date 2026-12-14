@@ -207,12 +207,59 @@ nav.tabs .badge{position:absolute;top:2px;inset-inline-end:calc(50% - 22px)}
 .lock svg{width:22px;height:22px;flex:none;stroke:var(--orange);fill:none;stroke-width:2}
 [data-as-coach],[data-as-parent],[data-as-admin]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---- test build ribbon, freeze, discounts, coupons, audit ---- */
+.test-ribbon{display:none;background:repeating-linear-gradient(135deg,#0d2a3a 0 14px,#0f3346 14px 28px);color:#7ee8ff;font-size:12px;font-weight:700;text-align:center;padding:6px 10px;letter-spacing:.2px}
+body.is-test .test-ribbon{display:block}
+.chip.frz{background:color-mix(in srgb,#2f8fd8 16%,transparent);color:#2f8fd8}
+.item.disc{color:var(--ok)} .item.disc .num{font-weight:700}
+.coupon-row{display:flex;gap:8px;margin-top:8px} .coupon-row input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:1px}
+.cpn-code{font-family:ui-monospace,Menlo,monospace;letter-spacing:1.5px;background:var(--soft);padding:1px 8px;border-radius:8px;border:1px dashed var(--orange)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .grid3 .label{font-size:11px}
+.audit{display:flex;flex-direction:column;margin-top:8px}
+.aud-row{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)} .aud-row:last-child{border-bottom:0}
+.aud-ic{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:14px;font-weight:800;background:var(--soft);color:var(--muted)}
+.aud-create .aud-ic{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)} .aud-delete .aud-ic{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.aud-update .aud-ic{background:color-mix(in srgb,var(--orange) 16%,transparent);color:var(--orange)} .aud-pin .aud-ic,.aud-restore .aud-ic,.aud-reset .aud-ic{background:color-mix(in srgb,#2f8fd8 16%,transparent);color:#2f8fd8}
+.aud-t{font-size:14px;line-height:1.5}
+.kbar{margin-top:10px} .kbar-t{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:5px} .kbar-t i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f08a24,#ffcf6b)}
+/* ---- finance panel ---- */
+.fx{position:relative;overflow:hidden;border-radius:22px;padding:18px 16px 14px;color:#f7efe3;isolation:isolate;
+  background:radial-gradient(120% 90% at 100% 0%,#5a1414 0%,#2a0d0d 38%,#0c0a10 100%);box-shadow:0 18px 40px -18px rgba(120,20,20,.55),inset 0 0 0 1px rgba(255,190,110,.14)}
+.fx::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.35;background-image:linear-gradient(rgba(255,200,120,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,200,120,.08) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(180deg,#000,transparent 85%)}
+.fx::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;z-index:-1;background:conic-gradient(from var(--fxa,0deg),transparent 0 70%,#ffb347 80%,#7ee8ff 88%,transparent 95%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:fxspin 6s linear infinite}
+@property --fxa{syntax:"<angle>";inherits:false;initial-value:0deg} @keyframes fxspin{to{--fxa:360deg}}
+.fx-glow{position:absolute;width:220px;height:220px;left:-60px;bottom:-90px;border-radius:50%;background:radial-gradient(circle,rgba(240,138,36,.45),transparent 70%);filter:blur(10px);z-index:-1}
+.fx[data-tab]{cursor:pointer} .fx[data-tab]:focus-visible{outline:3px solid #7ee8ff;outline-offset:3px}
+.fx-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.fx-kick{font-size:11px;letter-spacing:.6px;color:#ffcf8a;display:flex;align-items:center;gap:6px;font-weight:700}
+.fx-dot{width:7px;height:7px;border-radius:50%;background:#5dffb1;box-shadow:0 0 0 0 rgba(93,255,177,.7);animation:fxpulse 1.8s infinite} @keyframes fxpulse{70%{box-shadow:0 0 0 8px rgba(93,255,177,0)}100%{box-shadow:0 0 0 0 rgba(93,255,177,0)}}
+.fx-title{font-family:var(--display);font-size:18px;margin-top:2px}
+.fx-delta{flex:none;font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(93,255,177,.12);color:#5dffb1;border:1px solid rgba(93,255,177,.25);text-align:center}
+.fx-delta.down{background:rgba(255,99,110,.12);color:#ff8a93;border-color:rgba(255,99,110,.3)} .fx-delta small{display:block;font-weight:500;opacity:.8;font-size:10px}
+.fx-main{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
+.fx-amount b{display:block;font-family:var(--display);font-weight:400;font-size:44px;line-height:1.05;background:linear-gradient(180deg,#fff6e6,#ffc46b);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 30px rgba(255,170,70,.25)}
+.fx-amount span{font-size:12px;color:#d9c3a6}
+.fx-ring{width:104px;height:104px;flex:none;filter:drop-shadow(0 0 10px rgba(240,138,36,.35))}
+.fx-ring .trk{fill:none;stroke:rgba(255,255,255,.08);stroke-width:9} .fx-ring .val{fill:none;stroke-width:9;stroke-linecap:round}
+.fx-ring .big{fill:#fff;font:400 21px var(--display)} .fx-ring .sm{fill:#d9c3a6;font:600 8.5px Tajawal,system-ui,sans-serif}
+.fx-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.fx-tile{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,210,150,.14);border-radius:14px;padding:9px 11px;backdrop-filter:blur(6px)}
+.fx-tile span{display:block;font-size:11px;color:#d9c3a6} .fx-tile b{display:block;font-family:var(--display);font-weight:400;font-size:19px;color:#fff;line-height:1.3} .fx-tile em{font-style:normal;font-size:11px;color:#a8927a}
+@media (min-width:620px){.fx-tiles{grid-template-columns:repeat(4,1fr)}}
+.fx-chart{margin-top:12px;padding:10px 6px 2px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(255,210,150,.1)}
+.fx-bars{width:100%;height:150px;display:block} .fx-bars .grid{stroke:rgba(255,255,255,.07);stroke-dasharray:3 4}
+.fx-bars .v{fill:#ffe2b0;font:700 10px Tajawal,system-ui,sans-serif} .fx-bars .m{fill:#bfa88b;font:500 10px Tajawal,system-ui,sans-serif} .fx-bars rect.now{filter:drop-shadow(0 0 6px rgba(126,232,255,.6))}
+.fx-cta{margin-top:12px;text-align:center;font-size:13px;font-weight:700;color:#ffcf8a;padding:8px;border-radius:12px;background:rgba(255,190,110,.08);border:1px solid rgba(255,190,110,.18)}
+.fx-mini b{font-size:20px}
+@media (prefers-reduced-motion:reduce){.fx::after,.fx-dot{animation:none}}
 </style>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
 <body>
 
 
+<div class="test-ribbon" role="status">نسخة تجربة · بياناتها منفصلة تماماً عن رابط النادي الرسمي</div>
 <div class="banner"><div class="wrap">نسخة عرض سرية مقدمة لنادي رجال التعاون · صالحة حتى ٩ يناير ٢٠٢٧ · كل الأسماء والأرقام أمثلة</div></div>
 
 <header class="top">
@@ -244,7 +291,7 @@ const SKILLS = ['التمرير','المراوغة','التسديد','الليا
 // ================= Example data (all fictional) =================
 // Data lives on the server. Each account only ever receives its own slice.
 const DB = {coaches:[], parents:{}, players:[], events:[], threads:{}, support:null, week:'', month:'', awards:[],
-  prices:{renew:250, new:350, uniform:50, socks:10}, offers:[], payments:[], tickets:[], pending:[]};
+  prices:{renew:250, new:350, uniform:50, socks:10}, offers:[], payments:[], tickets:[], pending:[], coupons:[], accountants:[], audit:[]};
 let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
 function mk(id, n, age, b, cat, pos, coach, parent, sub){
   const att = Array.from({length:10}, () => { const r = rnd(); return r < .1 ? 'a' : r < .2 ? 'l' : 'p'; }).join('');
@@ -271,7 +318,9 @@ async function api(body){
   if (!r.ok) { const err = new Error(data.error || 'تعذر الاتصال بالسيرفر.'); err.status = r.status; throw err; }
   return data;
 }
-function applyState(state, etag){
+function applyState(state, etag, full){
+  // a full view replaces everything: nothing from an earlier login stays in memory on a shared phone
+  if (full) for (const k of Object.keys(DB)) if (!(k in state)) DB[k] = Array.isArray(DB[k]) ? [] : (DB[k] && typeof DB[k] === 'object') ? {} : DB[k];
   for (const k of Object.keys(state)) DB[k] = state[k];
   BASE = deep(state); ETAG = etag || ETAG;
 }
@@ -291,7 +340,7 @@ function diffState(){
       out.push({c, k, before: b[k] === undefined ? null : b[k], after: n[k] === undefined ? null : n[k]});
     }
   }
-  if (me.type === 'admin') for (const c of ['support','prices','offers']) if (J(BASE[c]) !== J(DB[c])) out.push({c, k:c, before:BASE[c] ?? null, after:DB[c]});
+  if (me.type === 'admin') for (const c of ['support','prices','offers','coupons','accountants']) if (J(BASE[c]) !== J(DB[c])) out.push({c, k:c, before:BASE[c] ?? null, after:DB[c]});
   return out;
 }
 const authBody = () => SESSION ? {token:SESSION.token, role:me.type} : {role:'guest'};
@@ -299,7 +348,8 @@ async function loadView(){
   try {
     const d = await api({action:'view', ...authBody()});
     if (d.roles && SESSION) { SESSION.roles = d.roles; saveSession(); }
-    applyState(d.state, d.etag); netError = '';
+    if (d.env === 'test') document.body.classList.add('is-test');
+    applyState(d.state, d.etag, true); netError = '';
   } catch (e) {
     if (e.status === 401 || e.status === 403) { SESSION = null; saveSession(); me = {type:'guest'}; tab = 'login'; return loadView(); }
     netError = e.message;
@@ -342,6 +392,7 @@ let pinNotice = '', lastPins = [];
 function realAccounts(){
   const seen = new Map();
   DB.coaches.forEach(c => { if (c.phone && !DEMO_PHONES.has(c.phone)) seen.set(c.phone, c.n); });
+  (DB.accountants || []).forEach(a => seen.set(a.phone, 'المحاسب ' + a.n));
   DB.players.forEach(p => { if (p.parent && !DEMO_PHONES.has(p.parent)) {
     const lbl = 'ولي أمر ' + p.n;
     seen.set(p.parent, seen.has(p.parent) ? seen.get(p.parent) + ' · ' + lbl : (DB.parents[p.parent]?.n ? DB.parents[p.parent].n + ' (' + lbl + ')' : lbl)); } });
@@ -438,11 +489,13 @@ const ICONS = {
   payments:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
   messages:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
   events:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  fin:'<path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/>',
 };
 const TABS = {
   guest:  [['home','الرئيسية'],['branches','الفروع'],['register','تسجيل'],['login','دخول']],
   parent: [['kids','أبنائي'],['messages','الرسائل'],['home','الجدول'],['branches','الفروع'],['account','حسابي']],
   coach:  [['team','فريقي'],['messages','الرسائل'],['rate','التقييم'],['home','المباريات'],['account','حسابي']],
+  accountant: [['fin','المالية'],['payments','المدفوعات'],['reports','التقارير'],['account','حسابي']],
   admin:  [['dash','اللوحة'],['players','اللاعبين'],['payments','المدفوعات'],['reports','التقارير'],['coaches','المدربين'],['events','الفعاليات'],['account','حسابي']],
 };
 function rolesFor(ph){ return (SESSION && SESSION.phone === ph) ? (SESSION.roles || []) : []; }
@@ -451,17 +504,17 @@ function renderChrome(){
   $('tabs').style.setProperty('--tabs', t.length);
   const badge = k => { const n = k==='messages' ? unreadCount() : (k==='dash' && me.type==='admin') ? DB.tickets.filter(x=>x.status==='جديدة').length : (k==='payments') ? DB.payments.filter(x=>x.status!=='مؤكد').length : 0; return n ? `<span class="badge num">${ar(n)}</span>` : ''; };
   $('tabs').innerHTML = t.map(([k,l]) => `<button type="button" data-tab="${k}" ${k===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${l}${badge(k)}</button>`).join('');
-  const label = {guest:['زائر','guest'], parent:['ولي أمر','parent'], coach:['مدرب','coach'], admin:['الإدارة','admin']}[me.type];
-  const name = me.type==='parent' ? (DB.parents[me.phone]?.n || '') : me.type==='coach' ? coachName(me.id) : me.type==='admin' ? 'مدير النادي' : 'غير مسجل دخول';
+  const label = {guest:['زائر','guest'], parent:['ولي أمر','parent'], coach:['مدرب','coach'], accountant:['المحاسب','admin'], admin:['الإدارة','admin']}[me.type];
+  const name = me.type==='parent' ? (DB.parents[me.phone]?.n || '') : me.type==='coach' ? coachName(me.id) : me.type==='admin' ? 'مدير النادي' : me.type==='accountant' ? ((DB.accountants || [])[0]?.n || 'المحاسب') : 'غير مسجل دخول';
   $('whoami').innerHTML = `<b>${esc(name)}</b><span class="role-pill ${label[1]}">${label[0]}</span>`;
   $('switchBtn').textContent = me.type==='guest' ? 'تسجيل الدخول' : 'خروج';
   const dual = me.phone && rolesFor(me.phone).length > 1;
   $('roleBtn').hidden = !dual;
-  if (dual) $('roleBtn').textContent = me.type==='coach' ? 'واجهة ولي الأمر ⇄' : 'واجهة المدرب ⇄';
+  if (dual) { const other = rolesFor(me.phone).find(r => r.type !== me.type); $('roleBtn').textContent = 'واجهة ' + ({coach:'المدرب', parent:'ولي الأمر', accountant:'المحاسب', admin:'الإدارة'}[other.type] || '') + ' ⇄'; }
 }
 $('roleBtn').onclick = () => { const other = rolesFor(me.phone).find(r => r.type !== me.type); if (other) { kidSel = null; login(other); } };
 function alertBox(m){ const a = document.createElement('div'); a.className = 'err'; a.style.cssText = 'position:fixed;inset:auto 16px 90px 16px;z-index:50'; a.textContent = m; document.body.appendChild(a); setTimeout(() => a.remove(), 5000); }
-function go(t){ if (t !== tab) { pinNotice = ''; matchMsg = ''; monthMsg = ''; msgToast = ''; msgView = null; payDone = ''; paySheet = false; payMsgAdmin = ''; } tab = t; renderChrome(); render(); window.scrollTo(0,0); }
+function go(t){ if (t !== tab) { pinNotice = ''; matchMsg = ''; monthMsg = ''; msgToast = ''; msgView = null; payDone = ''; paySheet = false; payMsgAdmin = ''; frzMsg = ''; cpnMsg = ''; accMsg = ''; backupMsg = ''; restoreFile = null; priceMsg = ''; } tab = t; renderChrome(); render(); window.scrollTo(0,0); }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) go(b.dataset.tab); });
 $('switchBtn').onclick = () => { if (me.type === 'guest') { go('login'); return; } logout(); };
 async function logout(){ SESSION = null; saveSession(); me = {type:'guest'}; pendingLogin = null; await loadView(); go('home'); }
@@ -592,8 +645,8 @@ const phoneOf = w => ACCT_PHONES[ACCOUNTS.findIndex(a => a.who === w)] || '';
 S.login = () => (pendingLogin && pendingLogin.choose) ? `
   <section class="screen"><div class="card" style="display:flex;flex-direction:column;gap:12px">
     <h2 style="font-size:20px">عندك حسابين بنفس الرقم</h2>
-    <p class="label" style="margin:0">رقمك مسجل كمدرب وكولي أمر. اختر الواجهة، وتقدر تبدّل بينهم في أي وقت من الشريط اللي فوق.</p>
-    ${(pendingLogin.roles || []).map(r => `<button type="button" class="acct" data-role-pick="${r.type}"><span><strong>${r.type==='coach' ? 'واجهة المدرب' : 'واجهة ولي الأمر'}</strong><span class="label">${r.type==='coach' ? 'فريقك والتحضير والتقييم والمباريات' : 'أبناؤك وحضورهم واشتراكاتهم'}</span></span><span class="role-pill ${r.type}">${r.type==='coach'?'مدرب':'ولي أمر'}</span></button>`).join('')}
+    <p class="label" style="margin:0">رقمك مسجل بأكثر من صفة. اختر الواجهة، وتقدر تبدّل بينهم في أي وقت من الشريط اللي فوق.</p>
+    ${(pendingLogin.roles || []).map(r => `<button type="button" class="acct" data-role-pick="${r.type}"><span><strong>${{coach:'واجهة المدرب', parent:'واجهة ولي الأمر', accountant:'واجهة المحاسب', admin:'واجهة الإدارة'}[r.type]}</strong><span class="label">${{coach:'فريقك والتحضير والتقييم والمباريات', parent:'أبناؤك وحضورهم واشتراكاتهم', accountant:'المدفوعات والاشتراكات والتقارير المالية', admin:'كل شي في النادي'}[r.type]}</span></span><span class="role-pill ${r.type==='accountant'?'admin':r.type}">${{coach:'مدرب', parent:'ولي أمر', accountant:'محاسب', admin:'إدارة'}[r.type]}</span></button>`).join('')}
   </div></section>` : pendingLogin ? `
   <section class="screen"><div class="card" style="display:flex;flex-direction:column;gap:14px;text-align:center">
     <h2 style="font-size:20px">الرمز السري</h2>
@@ -621,6 +674,7 @@ S.login = () => (pendingLogin && pendingLogin.choose) ? `
 
 // ---- Account / permissions
 const PERMS = {
+  accountant: {y:['لوحة المالية: المحصّل والمتأخر والمتوقع والخصومات','تأكيد التحويلات واستلام الكاش وتسجيل الدفعات في الفرع','تجميد الاشتراك وإلغاء التجميد','التقارير الشهرية وتصدير المدفوعات إلى Excel'], n:['التقييمات والحضور وملاحظات المدربين','المحادثات والبلاغات','أرقام جوالات أولياء الأمور','تغيير الأسعار والباقات والكوبونات (للإدارة)']},
   parent: {y:['بيانات أبنائك فقط: الحضور والتقييم والاشتراك','إشعارات الغياب والتقييم والنقل','تأكيد حضور ابنك للمباريات','مراسلة مدرب ابنك داخل التطبيق، وإرسال شكوى أو اقتراح للإدارة','جدول التمارين وبيانات الفروع'], n:['بيانات أي لاعب ثاني','تقييمات وحضور زملاء ابنك','أرقام جوالات الأهالي الثانيين']},
   coach:  {y:['لاعبي فريقك فقط','تحضير فريقك وتقييمه، واختيار لاعب الأسبوع ولاعب الشهر لكل فئة تدربها','تحديد مباريات فريقك واختيار اللاعبين المستدعين','مراسلة أهالي فريقك، ورفع بلاغ للإدارة','التواصل مع أهالي فريقك من التطبيق بدون ما يظهر رقمك الشخصي'], n:['لاعبي المدربين الثانيين','الاشتراكات والمدفوعات','نقل اللاعبين أو قبول التسجيل (من صلاحيات الإدارة)']},
   admin:  {y:['كل اللاعبين والمدربين في الفروع الثلاثة','قبول التسجيل ونقل اللاعبين بين المدربين','إضافة الفعاليات والمباريات وإشعار الأهالي','متابعة جوائز الأسبوع والشهر لكل فئة وتذكير المدربين','استقبال البلاغات والشكاوى والرد عليها، والاطلاع على المحادثات المرفوعة','المدفوعات بكل طرقها: كاش وشبكة وApple Pay وتحويل، وتأكيد التحويلات','الاشتراكات والتقارير ورفع ملفات Excel'], n:['كل عملية نقل أو تعديل أو دفعة تنحفظ في سجل باسم الموظف اللي سواها','مقدّم الخدمة التقنية ما يشوف بيانات اللاعبين إلا بموافقتكم ولمدة محددة']},
@@ -631,7 +685,8 @@ S.account = () => { const p = PERMS[me.type]; return `
       <ul class="perm">${p.y.map(x=>`<li><span class="y">✓</span><span>${x}</span></li>`).join('')}</ul></div>
     <div class="card"><h3 style="margin-bottom:10px">${me.type==='admin' ? 'للمراجعة والمساءلة' : 'وش ما تقدر تشوف'}</h3>
       <ul class="perm">${p.n.map(x=>`<li><span class="${me.type==='admin'?'y':'n'}">${me.type==='admin'?'•':'✕'}</span><span>${x}</span></li>`).join('')}</ul></div>
-    ${me.type==='admin' ? billingCard() + supportCard(true) : ''}
+    ${me.type==='admin' ? accountantsCard() + auditCard() + backupCard() + billingCard() + supportCard(true) : ''}
+    ${me.type==='accountant' ? `<div class="card"><h3 style="margin-bottom:4px">تصدير</h3><p class="label" style="margin:0 0 10px">ملف Excel فيه ملخص الشهر واللاعبين والمدفوعات.</p><button class="btn btn-orange btn-sm" type="button" id="xlsExport">تصدير Excel</button></div>` : ''}
     <button class="btn btn-ghost" type="button" id="logout">تسجيل الخروج</button>
     ${me.type==='admin' ? `<div class="card"><h3 style="margin-bottom:4px">البيانات التجريبية</h3>
       <p class="label" style="margin:0 0 10px">إذا بديتوا تضيفون مدربين ولاعبين حقيقيين، احذفوا الأمثلة عشان يبقى الحقيقي بس.</p>
@@ -668,8 +723,9 @@ S.kids = () => {
     <div class="card player-head"><div class="avatar">${esc(k.n[0])}</div>
       <div style="flex:1;min-width:0"><h2 style="font-size:20px">${esc(k.n)}</h2><div class="label">${k.cat} · فرع ${k.b} · ${k.pos}</div><div class="label">المدرب: <strong>${esc(coachName(k.coach))}</strong></div></div>${k.coach ? '<button class="btn btn-ghost btn-sm" type="button" data-tab="messages">راسل المدرب</button>' : ''}</div>
     <div class="card"><h3 style="margin-bottom:6px">الإشعارات</h3>${notifHtml(k.notifs)}</div>
-    <div class="card"><div class="row between"><h3>الاشتراك</h3><span class="chip ${k.sub.st}">${k.sub.label}</span></div>
-      <div class="label" style="margin-top:6px">شهري · ينتهي ${k.sub.until}</div>
+    <div class="card"><div class="row between"><h3>الاشتراك</h3><span class="chip ${liveSub(k).st}">${liveSub(k).label}</span></div>
+      <div class="label" style="margin-top:6px">${esc(k.sub.plan || 'شهري')} · ينتهي ${k.sub.until}${isSibling(k) && sibPct() ? ` · <span class="chip frz" style="font-size:11px">خصم الإخوان ${ar(sibPct())}٪</span>` : ''}</div>
+      ${k.sub.freeze && todayKey() < k.sub.freeze.to ? `<div class="toast" style="margin-top:8px">الاشتراك مجمّد ${ar(k.sub.freeze.days)} يوم (${esc(k.sub.freeze.reason || 'بطلب من ولي الأمر')})، وانضافت المدة لتاريخ الانتهاء.</div>` : ''}
       ${parentPayBlock(k)}</div>
     <div class="card"><div class="row between"><h3>الحضور</h3><span class="label num">${ar(attRate(k.att))}٪</span></div>
       <div class="dots" style="margin-top:10px">${dotsHtml(k.att)}</div>
@@ -693,14 +749,50 @@ let paySheet = false, payItems = {sub:'renew', uniform:false, socks:false}, payM
 const sar = n => `${ar(n)} ريال`;
 const price = k => Number(DB.prices?.[k]) || 0;
 // subscription choices: monthly renewal, new subscription, and any active offer the admin added
+const PLANS = [['m3','باقة ٣ شهور',3],['m6','باقة ٦ شهور',6],['m12','باقة سنوية (١٢ شهر)',12]];
 function subOptions(withNew){
   const o = [{k:'renew', l:'تجديد شهري', price:price('renew'), months:1}];
   if (withNew) o.push({k:'new', l:'اشتراك جديد', price:price('new'), months:1});
+  PLANS.forEach(([k,l,m]) => { if (price(k) > 0) o.push({k, l, price:price(k), months:m, plan:true}); });
   (DB.offers || []).filter(x => x.active).forEach(x => o.push({k:'offer:' + x.id, l:'عرض: ' + x.n, price:Number(x.price)||0, months:Number(x.months)||1}));
   return o;
 }
 const subOf = (k, withNew) => subOptions(withNew).find(x => x.k === k);
-const payTotal = () => (subOf(payItems.sub)?.price || 0) + EXTRAS.reduce((a,[k]) => a + (payItems[k] ? price(k) : 0), 0);
+// sibling discount: every brother after the first one registered under the same parent
+const sibPct = () => Math.max(0, Math.min(100, Number(DB.prices?.sib) || 0));
+function isSibling(p){ if (!p || !p.parent) return false; const fam = DB.players.filter(x => x.parent === p.parent); return fam.length > 1 && fam[0].id !== p.id; }
+function quote(p, so, cpn){
+  const base = so?.price || 0;
+  const sib = so && !String(so.k).startsWith('offer:') && isSibling(p) ? Math.round(base * sibPct() / 100) : 0;
+  const left = base - sib;
+  const c = so && cpn ? (cpn.pct ? Math.round(left * cpn.pct / 100) : Math.min(left, Number(cpn.amt) || 0)) : 0;
+  return {base, sib, cpn:c, code: c ? cpn.code : '', net: left - c};
+}
+const discOf = q => (q.sib || q.cpn) ? {base:q.base, sib:q.sib, cpn:q.cpn, ...(q.code ? {code:q.code} : {})} : undefined;
+const discLines = q => `${q.sib ? `<div class="item disc"><span>خصم الإخوان (${ar(sibPct())}٪)</span><span class="num">− ${sar(q.sib)}</span></div>` : ''}${q.cpn ? `<div class="item disc"><span>كوبون ${esc(q.code)}</span><span class="num">− ${sar(q.cpn)}</span></div>` : ''}`;
+function localCoupon(code){
+  const k = String(code || '').trim().toUpperCase(); if (!k) return {err:''};
+  const c = (DB.coupons || []).find(x => String(x.code).toUpperCase() === k);
+  if (!c || !c.active) return {err:'كود الخصم غير صحيح أو موقوف.'};
+  if (c.until && c.until < todayKey()) return {err:'كود الخصم منتهي.'};
+  if (c.max && couponUses(k) >= c.max) return {err:'كود الخصم استُخدم بالكامل.'};
+  return {c:{code:c.code, pct:c.pct||0, amt:c.amt||0}};
+}
+const couponUses = k => DB.payments.filter(x => x.disc && String(x.disc.code || '').toUpperCase() === String(k).toUpperCase() && x.status !== 'مرفوض').length;
+const addDays = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0,10); };
+const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 864e5);
+// what the subscription looks like today (a freeze that ended or a date that passed shows right away)
+function liveSub(p){
+  const sb = p.sub || {}, t = todayKey();
+  if (sb.freeze && t < sb.freeze.to) return {...sb, st:'frz', label:'مجمّد حتى ' + arDate(sb.freeze.to)};
+  if (sb.end && sb.end < t) return {...sb, st:'bad', label:'منتهي'};
+  if (sb.freeze && sb.st === 'frz') { const bal = balanceOf(p.id); return {...sb, st: bal > 0 ? 'warn' : 'ok', label: bal > 0 ? 'دفع جزئي · باقي ' + ar(bal) + ' ريال' : 'مدفوع'}; }
+  return sb;
+}
+const actor = () => me.type === 'accountant' ? 'المحاسب: ' + ((DB.accountants || [])[0]?.n || '') : 'مدير النادي';
+let payCoupon = null, payCouponErr = '';
+const payQuote = () => quote(DB.players.find(x => x.id === kidSel), subOf(payItems.sub), payCoupon);
+const payTotal = () => payQuote().net + EXTRAS.reduce((a,[k]) => a + (payItems[k] ? price(k) : 0), 0);
 const methodChip = m => ({'كاش':'warn','شبكة (مدى)':'ok','Apple Pay':'ok','مدى / بطاقة':'ok','تحويل بنكي':'match'}[m] || 'ok');
 const statusChip = st => st==='مؤكد' ? 'ok' : st==='بانتظار التأكيد' ? 'warn' : st==='مرفوض' ? 'bad' : 'warn';
 const balanceOf = pid => DB.payments.filter(x => x.pid === pid && x.status === 'مؤكد').reduce((a,x) => a + (Number(x.rest) || 0), 0);
@@ -710,12 +802,15 @@ function markPaid(p, pay){
   if (!pay.months) { refreshSub(p); return; }
   const today = todayKey(), base = p.sub?.end && p.sub.end > today ? p.sub.end : today;
   const end = addMonths(base, pay.months);
-  p.sub = {...(p.sub || {}), end, until: arDate(end)};
+  const so = (pay.items || []).find(t => /تجديد|اشتراك|باقة|عرض/.test(t));
+  p.sub = {...(p.sub || {}), end, until: arDate(end), plan: pay.months >= 3 && so ? so.replace(/^عرض: /, 'عرض ') : 'شهري'};
+  if (p.sub.freeze && p.sub.freeze.to <= todayKey()) delete p.sub.freeze;
   refreshSub(p);
 }
 function refreshSub(p){
   if (!p.sub) return;
   const bal = balanceOf(p.id);
+  if (p.sub.freeze && todayKey() < p.sub.freeze.to) { p.sub = {...p.sub, st:'frz', label:'مجمّد حتى ' + arDate(p.sub.freeze.to)}; return; }
   if (p.sub.end && p.sub.end < todayKey()) { p.sub = {...p.sub, st:'bad', label:'منتهي'}; return; }
   if (bal > 0) p.sub = {...p.sub, st:'warn', label:'دفع جزئي · باقي ' + ar(bal) + ' ريال'};
   else if (p.sub.end) p.sub = {...p.sub, st:'ok', label:'مدفوع'};
@@ -739,6 +834,9 @@ function parentPayBlock(k){
   return `${balNote}<div style="margin-top:12px;display:flex;flex-direction:column;gap:12px">
     <div><strong style="font-size:14px">الاشتراك</strong>${[{k:'', l:'بدون اشتراك', price:0}, ...subOptions(false)].map(o => `<div class="item"><label><input type="radio" name="paySub" data-sub="${o.k}" ${payItems.sub===o.k?'checked':''}>${esc(o.l)}${o.months>1?` <span class="label" style="display:inline">(${ar(o.months)} شهور)</span>`:''}</label><span class="num">${o.k?sar(o.price):''}</span></div>`).join('')}
       <strong style="font-size:14px;display:block;margin-top:8px">إضافات</strong>${EXTRAS.map(([key,l]) => `<div class="item"><label><input type="checkbox" data-item="${key}" ${payItems[key]?'checked':''}>${l}${key==='uniform'?' <select id="uSize" class="search" style="width:auto;padding:2px 6px;font-size:12px" aria-label="المقاس"><option>S</option><option selected>M</option><option>L</option><option>XL</option></select>':''}</label><span class="num">${sar(price(key))}</span></div>`).join('')}
+      ${discLines(payQuote())}
+      <div class="coupon-row"><input id="cpnIn" dir="ltr" placeholder="كود خصم (اختياري)" value="${esc(payCoupon?.code || '')}" aria-label="كود الخصم" autocomplete="off"><button class="btn btn-ghost btn-sm" type="button" id="cpnGo">${payCoupon ? 'إلغاء' : 'تطبيق'}</button></div>
+      ${payCouponErr ? `<div class="err" style="margin-top:6px">${esc(payCouponErr)}</div>` : ''}
       <div class="total"><span>المجموع</span><span class="num">${sar(total)}</span></div></div>
     <div><strong style="font-size:14px">طريقة الدفع</strong><div class="methods" style="margin-top:6px">${METHODS.map(m => `<button type="button" class="method" data-method="${m.k}" aria-pressed="${payMethod===m.k}"><strong>${m.k}</strong><span class="label">${m.s}</span></button>`).join('')}</div></div>
     ${payMethod==='تحويل بنكي' ? `<div class="card" style="background:var(--soft);display:flex;flex-direction:column;gap:6px"><span class="label">حوّل على حساب النادي:</span><span>[اسم البنك] · [اسم الحساب]</span><span class="iban">SA00 0000 0000 0000 0000 0000</span><label class="btn btn-ghost btn-sm" for="rcpt" style="cursor:pointer;align-self:flex-start">إرفاق صورة الإيصال</label><input type="file" id="rcpt" accept="image/*,.pdf" hidden><span class="label" id="rcptName">ما تم إرفاق إيصال</span></div>` : ''}
@@ -754,7 +852,7 @@ function reportData(mk){
   const conf = DB.payments.filter(x => x.status === 'مؤكد' && inM(x));
   const sum = a => a.reduce((t,x) => t + (Number(x.amount) || 0), 0);
   const pB = id => pn(id)?.b || '—';
-  const kind = x => { const t = x.items.join(' '); return x.of ? 'استكمال دفعات' : t.includes('عرض:') ? 'عروض' : t.includes('اشتراك جديد') ? 'اشتراكات جديدة' : t.includes('تجديد') ? 'تجديد شهري' : 'بدل وشراريب'; };
+  const kind = x => { const t = x.items.join(' '); return x.of ? 'استكمال دفعات' : t.includes('باقة') ? 'باقات ٣ و٦ و١٢ شهر' : t.includes('عرض:') ? 'عروض' : t.includes('اشتراك جديد') ? 'اشتراكات جديدة' : t.includes('تجديد') ? 'تجديد شهري' : 'بدل وشراريب'; };
   const group = (arr, f) => { const g = {}; arr.forEach(x => { const k = f(x); g[k] = (g[k] || 0) + (Number(x.amount) || 0); }); return Object.entries(g).sort((a,b) => b[1] - a[1]); };
   const owing = DB.players.map(p => ({p, bal: balanceOf(p.id)})).filter(x => x.bal > 0).sort((a,b) => b.bal - a.bal);
   const ps = DB.players;
@@ -856,9 +954,9 @@ function reportHtml(mk){
       ${r.pending.length ? `<p class="rp-empty" style="margin-top:12px">فيه ${ar(r.pending.length)} دفعات بانتظار التأكيد، ما دخلت في المجموع.</p>` : ''}`)}
     ${sec('الاشتراكات حسب الفرع', subsLegend + (subs || '<p class="rp-empty">ما فيه لاعبين.</p>'))}
     ${sec('مبالغ باقية على اللاعبين', r.owing.length ? `<div class="rp-legend" style="font-size:13px;color:var(--fg,#2a1d10)"><span><b class="num">${ar(r.owing.length)}</b>&nbsp;لاعب من ${ar(totalPlayers)}</span><span>المجموع&nbsp;<b class="rp-amt num">${sar(r.owingTotal)}</b></span></div><div class="rp-list">${r.owing.map(x => `<div class="it"><div><div style="font-weight:700">${esc(x.p.n)}</div><div class="sub">${esc(x.p.b)} · ${esc(x.p.cat)}</div></div><span class="rp-amt num">${sar(x.bal)}</span></div>`).join('')}</div>` : '<p class="rp-empty">ما فيه مبالغ باقية. كل اللاعبين مسددين.</p>')}
-    ${sec('المدربين', r.coaches.length ? r.coaches.map(([n,c,a,d,m]) => `<div class="rp-coach"><div class="nm">${esc(n)}</div><div class="pct num" title="متوسط حضور لاعبيه">${ar(a)}٪</div><div class="meta">${ar(c)} لاعب · حضر ${ar(d)} يوم هذا الشهر${m ? ' · ' + hrs(m) : ''}</div></div>`).join('') + '<p class="rp-empty" style="margin-top:8px">النسبة على اليسار: متوسط حضور لاعبي المدرب.</p>' : '<p class="rp-empty">ما فيه مدربين.</p>')}
+    ${me.type === 'accountant' ? '' : sec('المدربين', r.coaches.length ? r.coaches.map(([n,c,a,d,m]) => `<div class="rp-coach"><div class="nm">${esc(n)}</div><div class="pct num" title="متوسط حضور لاعبيه">${ar(a)}٪</div><div class="meta">${ar(c)} لاعب · حضر ${ar(d)} يوم هذا الشهر${m ? ' · ' + hrs(m) : ''}</div></div>`).join('') + '<p class="rp-empty" style="margin-top:8px">النسبة على اليسار: متوسط حضور لاعبي المدرب.</p>' : '<p class="rp-empty">ما فيه مدربين.</p>')}
     ${sec('اللاعبين حسب الفئة', bars(r.cats, totalPlayers, n => ar(n) + ' لاعب') + `<p class="rp-empty" style="margin-top:10px">بدون مدرب: ${ar(r.noCoach)} · طلبات تسجيل جديدة: ${ar(r.pendingReg)}</p>`)}
-    ${sec('لاعبين الشهر', r.awards.length ? r.awards.slice().reverse().map(a => `<div class="rp-medal"><span class="m">🏆</span><div><div style="font-weight:700">${esc(pn(a.pid)?.n || '—')}</div><div class="sub" style="font-size:12px;color:var(--muted,#6b5a47)">فئة ${esc(catOf(a))} · ${esc(a.label)}</div></div></div>`).join('') : '<p class="rp-empty">ما فيه اختيارات للحين.</p>')}
+    ${me.type === 'accountant' ? '' : sec('لاعبين الشهر', r.awards.length ? r.awards.slice().reverse().map(a => `<div class="rp-medal"><span class="m">🏆</span><div><div style="font-weight:700">${esc(pn(a.pid)?.n || '—')}</div><div class="sub" style="font-size:12px;color:var(--muted,#6b5a47)">فئة ${esc(catOf(a))} · ${esc(a.label)}</div></div></div>`).join('') : '<p class="rp-empty">ما فيه اختيارات للحين.</p>')}
     <div class="rp-foot">صدر في ${dayName(todayKey())} · بيانات سرية خاصة بإدارة النادي</div>
   </div>`;
 }
@@ -906,7 +1004,10 @@ function pricesCard(){
     ${priceMsg ? `<div class="toast" style="margin-bottom:8px">${priceMsg}</div>` : ''}
     <form id="priceForm" novalidate style="gap:8px"><div class="grid2">
       ${[['renew','تجديد شهري'],['new','اشتراك جديد'],['uniform','بدلة'],['socks','شراريب']].map(([k,l]) => `<div class="field"><label for="pr-${k}">${l} (ريال)</label><input id="pr-${k}" type="number" inputmode="numeric" min="0" dir="ltr" value="${price(k)}"></div>`).join('')}
-    </div><button class="btn btn-ghost btn-sm" type="submit">حفظ الأسعار</button></form>
+    </div>
+    <strong style="font-size:14px;margin-top:6px">الباقات</strong>
+    <div class="grid3">${PLANS.map(([k,l,m]) => `<div class="field"><label for="pr-${k}">${l.replace('باقة ','')}</label><input id="pr-${k}" type="number" inputmode="numeric" min="0" dir="ltr" value="${price(k) || ''}" placeholder="مقفلة"><div class="label">${price(k) ? 'الشهر ' + sar(Math.round(price(k) / m)) : 'اتركها فاضية لإخفائها'}</div></div>`).join('')}</div>
+    <div class="field"><label for="pr-sib">خصم الإخوان ٪ (للأخ الثاني وما بعده)</label><input id="pr-sib" type="number" inputmode="numeric" min="0" max="100" dir="ltr" value="${price('sib') || ''}" placeholder="بدون خصم"></div><button class="btn btn-ghost btn-sm" type="submit">حفظ الأسعار</button></form>
     <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><strong style="font-size:14px">العروض</strong>
       <div style="margin-top:6px">${offers.length ? offers.map(o => `<div class="list-row"><div><strong>${esc(o.n)}</strong><div class="label">${ar(o.months)} شهور بـ ${sar(o.price)} · بدل ${sar(o.months * price('renew'))}</div></div>
         <span class="row" style="gap:6px;flex:none"><label class="row" style="gap:4px;font-size:13px"><input type="checkbox" data-offer-on="${o.id}" ${o.active?'checked':''}>فعّال</label><button class="linkbtn" type="button" data-offer-del="${o.id}" style="font-size:13px;color:var(--bad)">حذف</button></span></div>`).join('') : '<p class="label" style="margin:0">ما فيه عروض. أضف أول عرض تحت.</p>'}</div>
@@ -917,8 +1018,191 @@ function pricesCard(){
         <div id="offerErr" class="err" hidden></div>
         <button class="btn btn-ghost btn-sm" type="submit">إضافة العرض</button></form>
       <p class="label" style="margin:6px 0 0">العرض الفعّال يطلع لأولياء الأمور وقت الدفع، ويطلع لك في تسجيل الدفعة.</p></div>
+    ${couponsCard()}
   </div>`;
 }
+function pricesView(){
+  const pl = PLANS.filter(([k]) => price(k) > 0);
+  return `<div class="card"><h3 style="margin-bottom:6px">الأسعار والباقات</h3>
+    <div class="item"><span>تجديد شهري</span><span class="num">${sar(price('renew'))}</span></div><div class="item"><span>اشتراك جديد</span><span class="num">${sar(price('new'))}</span></div>
+    ${pl.map(([k,l]) => `<div class="item"><span>${l}</span><span class="num">${sar(price(k))}</span></div>`).join('')}
+    ${sibPct() ? `<div class="item"><span>خصم الإخوان</span><span class="num">${ar(sibPct())}٪</span></div>` : ''}
+    <p class="label" style="margin:8px 0 0">تغيير الأسعار والكوبونات من صلاحية الإدارة.</p></div>`;
+}
+// ---- Finance (admin + accountant)
+const monthsBack = n => { const out = [], t = todayKey(); for (let i = n - 1; i >= 0; i--) { const d = new Date(t.slice(0,7) + '-15T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() - i); out.push(d.toISOString().slice(0,7)); } return out; };
+const shortMonth = mk => new Date(mk + '-15T12:00:00Z').toLocaleDateString('ar-SA-u-ca-gregory-nu-arab', {timeZone:'UTC', month:'short'});
+function planKind(x){ const t = (x.items || []).join(' '); return x.of ? 'استكمال دفعات' : t.includes('باقة سنوية') ? 'سنوية' : t.includes('باقة ٦') ? '٦ شهور' : t.includes('باقة ٣') ? '٣ شهور' : t.includes('عرض:') ? 'عروض' : t.includes('اشتراك جديد') ? 'اشتراك جديد' : t.includes('تجديد') ? 'شهري' : 'إضافات'; }
+function finData(){
+  const t = todayKey(), mk = t.slice(0,7), conf = DB.payments.filter(x => x.status === 'مؤكد'), mOf = x => (x.d || t).slice(0,7);
+  const sum = a => a.reduce((s,x) => s + (Number(x.amount) || 0), 0);
+  const series = monthsBack(6).map(m => [m, sum(conf.filter(x => mOf(x) === m))]);
+  const cur = series[5][1], prev = series[4][1];
+  const ps = DB.players.map(p => ({p, s: liveSub(p)}));
+  const live = ps.filter(x => ['ok','warn','frz'].includes(x.s.st));
+  const soon = ps.filter(x => x.s.end && x.s.end >= t && x.s.end <= addDays(t, 14) && x.s.st !== 'frz').sort((a,b) => a.s.end.localeCompare(b.s.end));
+  const owing = ps.map(x => ({p:x.p, bal:balanceOf(x.p.id)})).filter(x => x.bal > 0).sort((a,b) => b.bal - a.bal);
+  const pending = DB.payments.filter(x => x.status === 'بانتظار التأكيد' || x.status === 'بانتظار الدفع');
+  const monthConf = conf.filter(x => mOf(x) === mk);
+  const disc = monthConf.reduce((a,x) => ({sib:a.sib + (Number(x.disc?.sib) || 0), cpn:a.cpn + (Number(x.disc?.cpn) || 0)}), {sib:0, cpn:0});
+  const kinds = {}; monthConf.forEach(x => { const k = planKind(x); kinds[k] = (kinds[k] || 0) + (Number(x.amount) || 0); });
+  const in30 = ps.filter(x => x.s.end && x.s.end >= t && x.s.end <= addDays(t, 30) && x.s.st !== 'frz');
+  const expected = in30.reduce((a,x) => a + quote(x.p, subOf('renew'), null).net, 0);
+  return {cur, prev, series, total: DB.players.length, live: live.length, frozen: ps.filter(x => x.s.st === 'frz'), expired: ps.filter(x => x.s.st === 'bad'),
+    soon, owing, owingTotal: owing.reduce((a,x) => a + x.bal, 0), pending, pendingTotal: sum(pending), disc, kinds: Object.entries(kinds).sort((a,b) => b[1] - a[1]),
+    count: monthConf.length, expected, in30: in30.length};
+}
+const fmtK = n => n >= 10000 ? ar((n/1000).toFixed(n >= 100000 ? 0 : 1)) + 'ألف' : ar(Math.round(n).toLocaleString('en'));
+function ringSvg(pct){
+  const r = 42, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, pct));
+  return `<svg class="fx-ring" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="fxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset=".55" stop-color="#f08a24"/><stop offset="1" stop-color="#ff4d5e"/></linearGradient></defs>
+    <circle cx="50" cy="50" r="${r}" class="trk"/><circle cx="50" cy="50" r="${r}" class="val" stroke="url(#fxg)" stroke-dasharray="${(c * v / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/>
+    <text x="50" y="49" text-anchor="middle" class="big">${ar(Math.round(v))}٪</text><text x="50" y="64" text-anchor="middle" class="sm">اشتراك فعّال</text></svg>`;
+}
+function barsSvg(series){
+  const max = Math.max(1, ...series.map(x => x[1])), W = 320, H = 120, bw = 34, gap = (W - bw * series.length) / (series.length - 1);
+  return `<svg class="fx-bars" viewBox="0 0 ${W} ${H + 22}" preserveAspectRatio="none" role="img" aria-label="المحصّل آخر ٦ شهور"><defs><linearGradient id="fxb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf6b"/><stop offset="1" stop-color="#f08a24" stop-opacity=".25"/></linearGradient><linearGradient id="fxb2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ee8ff"/><stop offset="1" stop-color="#3aa8ff" stop-opacity=".2"/></linearGradient></defs>
+    ${[0.25,0.5,0.75].map(f => `<line x1="0" x2="${W}" y1="${(H - H*f).toFixed(1)}" y2="${(H - H*f).toFixed(1)}" class="grid"/>`).join('')}
+    ${series.map(([m,v],i) => { const h = Math.max(3, v / max * (H - 18)), x = i * (bw + gap), last = i === series.length - 1;
+      return `<g><title>${monthName(m)}: ${sar(v)}</title><rect x="${x.toFixed(1)}" y="${(H - h).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="7" fill="url(#${last ? 'fxb2' : 'fxb'})" class="${last ? 'now' : ''}"/>
+        ${v ? `<text x="${(x + bw/2).toFixed(1)}" y="${(H - h - 5).toFixed(1)}" text-anchor="middle" class="v">${fmtK(v)}</text>` : ''}<text x="${(x + bw/2).toFixed(1)}" y="${H + 16}" text-anchor="middle" class="m">${shortMonth(m)}</text></g>`; }).join('')}</svg>`;
+}
+function finPanel(full){
+  const f = finData(), delta = f.prev ? Math.round((f.cur - f.prev) / f.prev * 100) : null;
+  const pct = f.total ? f.live / f.total * 100 : 0;
+  return `<div class="fx" ${full ? '' : 'data-tab="fin" role="button" tabindex="0" aria-label="افتح لوحة المالية"'}>
+    <div class="fx-glow" aria-hidden="true"></div>
+    <div class="fx-head"><div><div class="fx-kick"><span class="fx-dot"></span>لوحة المالية · مباشر</div><div class="fx-title">المحصّل في ${monthName(todayKey().slice(0,7))}</div></div>
+      ${delta === null ? '' : `<span class="fx-delta ${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '▲' : '▼'} ${ar(Math.abs(delta))}٪ <small>عن الشهر الماضي</small></span>`}</div>
+    <div class="fx-main"><div class="fx-amount"><b class="num">${ar(f.cur.toLocaleString('en'))}</b><span>ريال · ${ar(f.count)} دفعة مؤكدة</span></div>${ringSvg(pct)}</div>
+    <div class="fx-tiles">
+      <div class="fx-tile"><span>متأخرات</span><b class="num">${sar(f.owingTotal)}</b><em>${ar(f.owing.length)} لاعب</em></div>
+      <div class="fx-tile"><span>بانتظار التأكيد</span><b class="num">${sar(f.pendingTotal)}</b><em>${ar(f.pending.length)} دفعة</em></div>
+      <div class="fx-tile"><span>تنتهي خلال ١٤ يوم</span><b class="num">${ar(f.soon.length)}</b><em>اشتراك</em></div>
+      <div class="fx-tile"><span>مجمّدة</span><b class="num">${ar(f.frozen.length)}</b><em>اشتراك</em></div>
+    </div>
+    ${full ? `<div class="fx-chart">${barsSvg(f.series)}</div>` : `<div class="fx-cta">افتح لوحة المالية ←</div>`}
+  </div>`;
+}
+S.fin = () => {
+  if (me.type !== 'admin' && me.type !== 'accountant') return S.home();
+  const f = finData(), kMax = Math.max(1, ...f.kinds.map(x => x[1]));
+  const row = (a, b, c = '') => `<div class="list-row"><div><strong>${a}</strong>${c ? `<div class="label">${c}</div>` : ''}</div><div style="flex:none;text-align:left">${b}</div></div>`;
+  return `<section class="screen">
+    ${finPanel(true)}
+    <div class="grid2">
+      <div class="card stat fx-mini"><span class="label">تجديدات متوقعة · ٣٠ يوم</span><b class="num">${sar(f.expected)}</b><span class="label">${ar(f.in30)} اشتراك ينتهي، لو جددوا شهري</span></div>
+      <div class="card stat fx-mini"><span class="label">خصومات هذا الشهر</span><b class="num">${sar(f.disc.sib + f.disc.cpn)}</b><span class="label">إخوان ${sar(f.disc.sib)} · كوبونات ${sar(f.disc.cpn)}</span></div>
+    </div>
+    <div class="card"><h3 style="margin-bottom:8px">الإيراد حسب الباقة · هذا الشهر</h3>
+      ${f.kinds.length ? f.kinds.map(([k,v]) => `<div class="kbar"><div class="row between"><span>${esc(k)}</span><b class="num">${sar(v)}</b></div><div class="kbar-t"><i style="width:${Math.max(3, v / kMax * 100)}%"></i></div></div>`).join('') : '<p class="label" style="margin:0">ما فيه دفعات مؤكدة هذا الشهر.</p>'}</div>
+    <div class="card"><div class="row between"><h3>تنتهي قريب</h3><span class="chip warn num">${ar(f.soon.length)}</span></div>
+      <div style="margin-top:6px">${f.soon.length ? f.soon.map(x => row(esc(x.p.n), `<span class="chip warn">${arDate(x.s.end)}</span>`, `${esc(x.p.b)} · ${esc(x.p.sub.plan || 'شهري')} · بعد ${ar(daysBetween(todayKey(), x.s.end))} يوم`)).join('') : '<p class="label" style="margin:0">ما فيه اشتراكات تنتهي خلال ١٤ يوم.</p>'}</div></div>
+    <div class="card"><div class="row between"><h3>مبالغ باقية</h3><b class="num" style="color:var(--bad)">${sar(f.owingTotal)}</b></div>
+      <div style="margin-top:6px">${f.owing.length ? f.owing.map(x => row(esc(x.p.n), `<b class="num" style="color:var(--bad)">${sar(x.bal)}</b>`, esc(x.p.b))).join('') : '<p class="label" style="margin:0">ما على أحد مبالغ.</p>'}</div></div>
+    <div class="card"><div class="row between"><h3>منتهية</h3><span class="chip bad num">${ar(f.expired.length)}</span></div>
+      <div style="margin-top:6px">${f.expired.length ? f.expired.map(x => row(esc(x.p.n), '<span class="chip bad">منتهي</span>', esc(x.p.b) + (x.s.until ? ' · انتهى ' + esc(x.s.until) : ''))).join('') : '<p class="label" style="margin:0">ما فيه اشتراكات منتهية.</p>'}</div></div>
+    <div class="row" style="gap:8px"><button class="btn btn-orange" type="button" id="xlsExport">تصدير Excel</button><button class="btn btn-ghost" type="button" data-tab="reports">التقرير الشهري</button></div>
+    <p class="note">ما فيه تجديد تلقائي: الاشتراك ما يتمدد إلا بدفعة مؤكدة. التحويل والكاش ما يحسبون إلا بعد التأكيد.</p>
+  </section>`;
+};
+
+// ---- Freeze
+let frzMsg = '';
+function freezeCard(){
+  const t = todayKey(), frozen = DB.players.filter(p => liveSub(p).st === 'frz'), can = DB.players.filter(p => p.sub?.end && p.sub.end >= t && liveSub(p).st !== 'frz');
+  return `<div class="card"><div class="row between"><h3>تجميد الاشتراك</h3><span class="chip frz num">${ar(frozen.length)} مجمّد</span></div>
+    <p class="label" style="margin:4px 0 10px">لسفر أو إصابة. أيام التجميد تنضاف لتاريخ الانتهاء، ويوصل إشعار لولي الأمر.</p>
+    ${frzMsg ? `<div class="toast" style="margin-bottom:8px">${frzMsg}</div>` : ''}
+    ${frozen.map(p => `<div class="list-row"><div><strong>${esc(p.n)}</strong><div class="label">مجمّد حتى ${arDate(p.sub.freeze.to)} · ${ar(p.sub.freeze.days)} يوم${p.sub.freeze.reason ? ' · ' + esc(p.sub.freeze.reason) : ''}</div></div><button class="btn btn-ghost btn-sm" type="button" data-unfreeze="${p.id}">إلغاء التجميد</button></div>`).join('')}
+    ${can.length ? `<form id="frzForm" novalidate style="gap:8px;margin-top:${frozen.length ? 10 : 0}px">
+      <div class="field"><label for="frzP">اللاعب</label><select id="frzP">${can.map(p => `<option value="${p.id}">${esc(p.n)} · ينتهي ${arDate(p.sub.end)}</option>`).join('')}</select></div>
+      <div class="grid2"><div class="field"><label for="frzD">المدة</label><select id="frzD">${[7,14,21,30,45,60].map(d => `<option value="${d}" ${d===14?'selected':''}>${ar(d)} يوم</option>`).join('')}</select></div>
+        <div class="field"><label for="frzR">السبب</label><input id="frzR" maxlength="60" placeholder="سفر، إصابة..."></div></div>
+      <button class="btn btn-ghost btn-sm" type="submit">تجميد</button></form>` : '<p class="label" style="margin:0">ما فيه اشتراكات سارية تقدر تجمدها.</p>'}
+  </div>`;
+}
+
+// ---- Coupons (admin)
+let cpnMsg = '';
+function couponsCard(){
+  const list = DB.coupons || [];
+  return `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><strong style="font-size:14px">كوبونات الخصم</strong>
+    ${cpnMsg ? `<div class="toast" style="margin:6px 0">${cpnMsg}</div>` : ''}
+    <div style="margin-top:6px">${list.length ? list.map(c => { const used = couponUses(c.code), dead = (c.until && c.until < todayKey()) || (c.max && used >= c.max);
+      return `<div class="list-row"><div><strong class="cpn-code" dir="ltr">${esc(c.code)}</strong><div class="label">${c.pct ? `خصم ${ar(c.pct)}٪` : `خصم ${sar(c.amt)}`} من الاشتراك · استُخدم ${ar(used)}${c.max ? ' من ' + ar(c.max) : ''}${c.until ? ' · ينتهي ' + arDate(c.until) : ''}${dead ? ' · <span style="color:var(--bad)">منتهي</span>' : ''}</div></div>
+      <span class="row" style="gap:6px;flex:none"><label class="row" style="gap:4px;font-size:13px"><input type="checkbox" data-cpn-on="${c.id}" ${c.active?'checked':''}>فعّال</label><button class="linkbtn" type="button" data-cpn-del="${c.id}" style="font-size:13px;color:var(--bad)">حذف</button></span></div>`; }).join('') : '<p class="label" style="margin:0">ما فيه كوبونات.</p>'}</div>
+    <form id="cpnForm" novalidate style="gap:8px;margin-top:8px">
+      <div class="grid2"><div class="field"><label for="cp-code">الكود</label><input id="cp-code" dir="ltr" maxlength="16" placeholder="WELCOME" autocomplete="off" style="text-transform:uppercase"></div>
+        <div class="field"><label for="cp-type">نوع الخصم</label><select id="cp-type"><option value="pct">نسبة ٪</option><option value="amt">مبلغ بالريال</option></select></div></div>
+      <div class="grid2"><div class="field"><label for="cp-val">القيمة</label><input id="cp-val" type="number" inputmode="numeric" min="1" dir="ltr" placeholder="10"></div>
+        <div class="field"><label for="cp-max">عدد مرات الاستخدام</label><input id="cp-max" type="number" inputmode="numeric" min="1" dir="ltr" placeholder="بدون حد"></div></div>
+      <div class="field"><label for="cp-until">آخر يوم (اختياري)</label><input id="cp-until" type="date" dir="ltr"></div>
+      <div id="cpnErr" class="err" hidden></div>
+      <button class="btn btn-ghost btn-sm" type="submit">إضافة الكوبون</button></form>
+    <p class="label" style="margin:6px 0 0">الخصم على الاشتراك فقط. ولي الأمر يكتب الكود وقت الدفع، والسيرفر يتأكد منه.</p></div>`;
+}
+
+// ---- Accountants (admin)
+let accMsg = '';
+function accountantsCard(){
+  const list = DB.accountants || [];
+  return `<div class="card"><div class="row between"><h3>المحاسبين</h3><span class="role-pill admin">صلاحية مالية فقط</span></div>
+    <p class="label" style="margin:4px 0 10px">المحاسب يشوف المدفوعات والاشتراكات والتقارير، ويأكد الدفعات ويجمّد الاشتراكات. ما يشوف التقييمات ولا المحادثات ولا أرقام الأهالي.</p>
+    ${accMsg ? `<div class="toast" style="margin-bottom:8px">${accMsg}</div>` : ''}
+    ${list.map(a => `<div class="list-row"><div><strong>${esc(a.n)}</strong><div class="label phone">${a.phone}</div></div><span class="row" style="gap:6px;flex:none"><button class="btn btn-ghost btn-sm" type="button" data-newpin="${a.phone}" data-label="المحاسب ${esc(a.n)}">رمز دخول</button><button class="linkbtn" type="button" data-acc-del="${a.id}" style="font-size:13px;color:var(--bad)">حذف</button></span></div>`).join('')}
+    <form id="accForm" novalidate style="gap:8px;margin-top:8px"><div class="grid2"><div class="field"><label for="ac-n">الاسم</label><input id="ac-n" maxlength="40"></div>
+      <div class="field"><label for="ac-p">الجوال</label><input id="ac-p" type="tel" dir="ltr" inputmode="tel" placeholder="05xxxxxxxx"></div></div>
+      <div id="accErr" class="err" hidden></div><button class="btn btn-ghost btn-sm" type="submit">إضافة محاسب وإصدار رمزه</button></form></div>`;
+}
+
+// ---- Audit log (admin)
+let auditFilter = 'all', auditMore = false;
+const AUD_C = {players:'لاعب', coaches:'مدرب', payments:'دفعة', events:'فعالية', awards:'جائزة', tickets:'بلاغ', pending:'طلب تسجيل', parents:'ولي أمر', threads:'محادثة', support:'وصول الدعم الفني', prices:'الأسعار والباقات', offers:'العروض', coupons:'كوبونات الخصم', accountants:'المحاسبين'};
+const AUD_OP = {create:'أضاف', update:'عدّل', delete:'حذف'};
+const AUD_GROUP = {money:['payments','prices','offers','coupons'], people:['players','coaches','parents','pending','accountants'], access:['pin','reset','restore','support','clock']};
+function auditCard(){
+  const all = DB.audit || [];
+  const list = all.filter(a => auditFilter === 'all' || (AUD_GROUP[auditFilter] || []).includes(a.c || a.op));
+  const shown = auditMore ? list : list.slice(0, 12);
+  const ic = a => a.op === 'delete' ? '⌫' : a.op === 'create' ? '+' : a.op === 'pin' ? '⚿' : a.op === 'restore' || a.op === 'reset' ? '↺' : a.op === 'clock' ? '◷' : '✎';
+  const line = a => a.txt ? esc(a.txt) : `${AUD_OP[a.op] || ''} ${AUD_C[a.c] || esc(a.c)}${a.n ? ' · <strong>' + esc(a.n) + '</strong>' : ''}${a.x ? ' · ' + esc(a.x) : a.f && a.f.length ? ' · ' + a.f.map(esc).join('، ') : ''}`;
+  return `<div class="card"><div class="row between"><h3>سجل العمليات</h3><span class="label num">${ar(all.length)} عملية</span></div>
+    <p class="label" style="margin:4px 0 8px">كل إضافة وتعديل وحذف ينسجل من السيرفر: مين، وش سوّى، ومتى. ما أحد يقدر يعدّله أو يمسحه من التطبيق.</p>
+    <div class="kids" role="group" aria-label="تصفية السجل">${[['all','الكل'],['money','المالية'],['people','اللاعبين والطاقم'],['access','الدخول والنظام']].map(([k,l]) => `<button type="button" data-aud="${k}" aria-pressed="${auditFilter===k}">${l}</button>`).join('')}</div>
+    <div class="audit">${shown.length ? shown.map(a => `<div class="aud-row aud-${a.op}"><span class="aud-ic" aria-hidden="true">${ic(a)}</span><div style="min-width:0"><div class="aud-t">${line(a)}</div><div class="label">${esc(a.who)} · <span class="num">${a.d ? arDate(a.d) : ''} ${ar(a.t || '')}</span></div></div></div>`).join('') : '<p class="label" style="margin:0">ما فيه عمليات مسجلة بعد.</p>'}</div>
+    ${list.length > 12 ? `<button class="linkbtn" type="button" id="audMore" style="margin-top:6px">${auditMore ? 'عرض أقل' : 'عرض الكل (' + ar(list.length) + ')'}</button>` : ''}
+    <p class="label" style="margin:8px 0 0">يظهر هنا آخر ٢٠٠ عملية، والسجل كامل (حتى ١٠٠٠) داخل النسخة الاحتياطية.</p></div>`;
+}
+
+// ---- Backup, restore, export
+let restoreFile = null, backupMsg = '';
+function backupCard(){
+  return `<div class="card"><h3 style="margin-bottom:4px">النسخ الاحتياطي والتصدير</h3>
+    <p class="label" style="margin:0 0 10px">نزّل نسخة من كل بيانات النادي واحفظها عندك. الرموز السرية ما تطلع في النسخة.</p>
+    ${backupMsg ? `<div class="toast" style="margin-bottom:8px">${backupMsg}</div>` : ''}
+    <div class="row" style="gap:8px"><button class="btn btn-orange btn-sm" type="button" id="bkDown">تنزيل نسخة احتياطية</button><button class="btn btn-ghost btn-sm" type="button" id="xlsExport">تصدير Excel</button>
+      <label class="btn btn-ghost btn-sm" for="bkFile" style="cursor:pointer">استرجاع نسخة</label><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+    ${restoreFile ? `<div class="err" style="margin-top:10px"><strong>تأكيد الاسترجاع</strong><br>نسخة بتاريخ ${esc(String(restoreFile.at).slice(0,10))} فيها ${ar(restoreFile.data.players.length)} لاعب و${ar(restoreFile.data.payments.length)} دفعة. كل البيانات الحالية بتنستبدل فيها لكل المستخدمين. الرموز السرية تبقى زي ما هي.
+      <div class="row" style="gap:8px;margin-top:8px"><button class="btn btn-orange btn-sm" type="button" id="bkYes">نعم، استرجعها</button><button class="btn btn-ghost btn-sm" type="button" id="bkNo">إلغاء</button></div></div>` : ''}</div>`;
+}
+function exportXlsx(){
+  if (typeof XLSX === 'undefined') { alertBox('ما قدرنا نجهز ملف Excel الحين. تأكد من الإنترنت وجرّب مرة ثانية.'); return; }
+  const pname = id => pn(id)?.n || '';
+  const players = DB.players.filter(p => !p.stub).map(p => { const s = liveSub(p); return {'الاسم': p.n, 'الفرع': p.b, 'الفئة': p.cat, 'المدرب': coachName(p.coach), 'الباقة': p.sub?.plan || 'شهري', 'حالة الاشتراك': s.label || '', 'ينتهي': p.sub?.end || '', 'مبلغ باقي': balanceOf(p.id), 'خصم الإخوان': isSibling(p) ? 'نعم' : ''}; });
+  const pays = DB.payments.map(x => ({'رقم': x.id, 'التاريخ': x.d || '', 'اللاعب': pname(x.pid), 'البنود': (x.items || []).join('، '), 'المطلوب': x.due ?? x.amount, 'المدفوع': x.amount, 'الباقي': x.rest || 0,
+    'خصم الإخوان': x.disc?.sib || 0, 'خصم الكوبون': x.disc?.cpn || 0, 'الكوبون': x.disc?.code || '', 'طريقة الدفع': x.method, 'الحالة': x.status, 'سجّلها': x.by || ''}));
+  const f = finData(), summary = [{'البند':'المحصّل هذا الشهر','القيمة':f.cur},{'البند':'المحصّل الشهر الماضي','القيمة':f.prev},{'البند':'مبالغ باقية','القيمة':f.owingTotal},{'البند':'بانتظار التأكيد','القيمة':f.pendingTotal},{'البند':'اشتراكات فعّالة','القيمة':f.live},{'البند':'مجمّدة','القيمة':f.frozen.length},{'البند':'منتهية','القيمة':f.expired.length},{'البند':'خصومات الإخوان هذا الشهر','القيمة':f.disc.sib},{'البند':'خصومات الكوبونات هذا الشهر','القيمة':f.disc.cpn}];
+  const wb = XLSX.utils.book_new();
+  [['ملخص', summary], ['اللاعبين', players], ['المدفوعات', pays]].forEach(([n, rows]) => { const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{}]); ws['!cols'] = Object.keys(rows[0] || {}).map(() => ({wch:18})); ws['!views'] = [{RTL:true}]; XLSX.utils.book_append_sheet(wb, ws, n); });
+  wb.Workbook = {Views:[{RTL:true}]};
+  XLSX.writeFile(wb, `taawoun-finance-${todayKey()}.xlsx`);
+}
+function downloadJson(obj, name){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], {type:'application/json'})); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
 let payFilter = 'all', payMsgAdmin = '';
 S.payments = () => {
   const mk = todayKey().slice(0,7), conf = DB.payments.filter(x => x.status === 'مؤكد' && (x.d || mk).startsWith(mk));
@@ -949,6 +1233,7 @@ S.payments = () => {
       <form id="recForm" novalidate style="gap:10px">
         <div class="field"><label for="recP">اللاعب</label><select id="recP">${DB.players.map(p => `<option value="${p.id}">${esc(p.n)} · ${p.b}</option>`).join('')}</select></div>
         <div class="field"><label for="recSub">الاشتراك</label><select id="recSub"><option value="">بدون اشتراك</option>${subOptions(true).map(o => `<option value="${o.k}" ${o.k==='renew'?'selected':''}>${esc(o.l)} · ${sar(o.price)}${o.months>1?' · '+ar(o.months)+' شهور':''}</option>`).join('')}</select></div>
+        <div class="field"><label for="recCpn">كود خصم (اختياري)</label><input id="recCpn" dir="ltr" autocomplete="off" placeholder="مثلاً WELCOME"><div class="label" id="recDisc"></div></div>
         <div>${EXTRAS.map(([k,l]) => `<div class="item"><label><input type="checkbox" class="recItem" value="${k}">${l}</label><span class="num">${sar(price(k))}</span></div>`).join('')}
         </div>
         <div class="grid2"><div class="field"><label for="recDueIn">المبلغ المطلوب</label><input id="recDueIn" type="number" inputmode="numeric" min="0" dir="ltr"><div class="label" id="recDueHint"></div></div>
@@ -959,7 +1244,8 @@ S.payments = () => {
         <button class="btn btn-orange" type="submit">تسجيل وإرسال الإيصال</button>
       </form></div>
 
-    ${pricesCard()}
+    ${freezeCard()}
+    ${me.type === 'admin' ? pricesCard() : pricesView()}
     <div class="card"><div class="row between"><h3>سجل المدفوعات</h3>
       <select class="search" id="payFilter" style="width:auto;padding:5px 8px;font-size:12px" aria-label="تصفية"><option value="all">الكل</option><option value="open" ${payFilter==='open'?'selected':''}>المعلّق</option>${['كاش','شبكة (مدى)','Apple Pay','مدى / بطاقة','تحويل بنكي'].map(m=>`<option ${payFilter===m?'selected':''}>${m}</option>`).join('')}</select></div>
       <div style="margin-top:6px">${list.map(x => `<div class="list-row"><div><strong>${esc(pname(x.pid))}</strong><div class="label">#${ar(x.id)} · ${x.items.join('، ')} · ${x.d ? arDate(x.d) : x.w} · سجّلها: ${esc(x.by)}</div>
@@ -1277,6 +1563,7 @@ S.dash = () => {
       <div class="card stat"><span class="label">نسبة الحضور</span><b class="num">${ar(avg)}٪</b><span class="label">آخر ١٠ تمارين</span></div>
       <div class="card stat"><span class="label">طلبات جديدة</span><b class="num">${ar(DB.pending.length)}</b><span class="label">بانتظار القبول</span></div>
     </div>
+    ${finPanel(false)}
     ${adminMonthCard()}
     <div class="card"><h3 style="margin-bottom:6px">الفروع</h3><div class="tbl-wrap"><table class="t"><thead><tr><th>الفرع</th><th>لاعبين</th><th>مدربين</th><th>متأخر بالدفع</th></tr></thead><tbody>
       ${BRANCHES.map(b => { const bp = ps.filter(p=>p.b===b), l = bp.filter(p=>p.sub.st==='bad').length; return `<tr><td>${b}</td><td class="num">${ar(bp.length)}</td><td class="num">${ar(DB.coaches.filter(c=>c.b===b).length)}</td><td><span class="chip ${l?'bad':'ok'} num">${ar(l)}</span></td></tr>`; }).join('')}
@@ -1594,7 +1881,7 @@ function bind(){
   on('consentGo','click', () => { if (!$('consentChk').checked) { $('consentErr').hidden = false; return; } DB.parents[me.phone].consent = true; DB.parents[me.phone].honor = $('honorChk').checked; render(); });
   on('honorToggle','change', e => { DB.parents[me.phone].honor = e.target.checked; });
   $('app').querySelectorAll('[data-kid]').forEach(b => b.onclick = () => { kidSel = b.dataset.kid; payDone = ''; paySheet = false; render(); });
-  on('payBtn','click', () => { paySheet = true; payItems = {sub:'renew', uniform:false, socks:false}; payMethod = 'Apple Pay'; render(); });
+  on('payBtn','click', () => { payCoupon = null; payCouponErr = ''; paySheet = true; payItems = {sub:'renew', uniform:false, socks:false}; payMethod = 'Apple Pay'; render(); });
   on('payCancel','click', () => { paySheet = false; render(); });
   $('app').querySelectorAll('[data-item]').forEach(c => c.onchange = () => { payItems[c.dataset.item] = c.checked; render(); });
   $('app').querySelectorAll('[data-sub]').forEach(c => c.onchange = () => { payItems.sub = c.dataset.sub; render(); });
@@ -1605,22 +1892,30 @@ function bind(){
     const items = [...(so ? [so.l] : []), ...EXTRAS.filter(([key]) => payItems[key]).map(([,l]) => l)];
     const months = so ? so.months : 0, d = todayKey();
     if (payItems.uniform) { const i = items.indexOf('بدلة'); items[i] = `بدلة (${$('uSize').value})`; }
-    const amount = payTotal(), id = uid();
+    const amount = payTotal(), id = uid(), disc = discOf(payQuote());
     if (payMethod === 'تحويل بنكي') {
       const f = $('rcpt').files[0];
       if (!f) { $('payErr').textContent = 'أرفق صورة إيصال التحويل عشان الإدارة تقدر تتأكد.'; $('payErr').hidden = false; return; }
-      DB.payments.unshift({id, pid:k.id, items, amount, method:'تحويل بنكي', status:'بانتظار التأكيد', by:'ولي الأمر', w:'الآن', receipt:f.name, months, d, due:amount, rest:0});
+      DB.payments.unshift({id, pid:k.id, items, amount, method:'تحويل بنكي', status:'بانتظار التأكيد', by:'ولي الأمر', w:'الآن', receipt:f.name, months, d, due:amount, rest:0, ...(disc ? {disc} : {})});
       payDone = `<strong>وصل إيصال التحويل.</strong><br>الإدارة بتراجعه، ويوصلك إشعار بعد التأكيد.`;
     } else if (payMethod === 'كاش في الفرع') {
       const code = String(1000 + Math.floor(Math.random()*9000));
-      DB.payments.unshift({id, pid:k.id, items, amount, method:'كاش', status:'بانتظار الدفع', by:'ولي الأمر', w:'الآن', code, months, d, due:amount, rest:0});
+      DB.payments.unshift({id, pid:k.id, items, amount, method:'كاش', status:'بانتظار الدفع', by:'ولي الأمر', w:'الآن', code, months, d, due:amount, rest:0, ...(disc ? {disc} : {})});
       payDone = '';
     } else {
-      const pay = {id, pid:k.id, items, amount, method:payMethod, status:'مؤكد', by:'ولي الأمر', w:'الآن', months, d, due:amount, rest:0};
+      const pay = {id, pid:k.id, items, amount, method:payMethod, status:'مؤكد', by:'ولي الأمر', w:'الآن', months, d, due:amount, rest:0, ...(disc ? {disc} : {})};
       DB.payments.unshift(pay); markPaid(k, pay); receiptNotif(pay);
       payDone = `<strong>تم الدفع بنجاح.</strong><br>${sar(amount)} عن طريق ${payMethod}، ووصلك الإيصال في الإشعارات.<div class="label">في النموذج ما يتم خصم أي مبلغ فعلي.</div>`;
     }
-    paySheet = false; render();
+    paySheet = false; payCoupon = null; payCouponErr = ''; render();
+  });
+  on('cpnGo','click', async () => {
+    if (payCoupon) { payCoupon = null; payCouponErr = ''; render(); return; }
+    const code = $('cpnIn').value.trim(); if (!code) return;
+    $('cpnGo').disabled = true;
+    try { const d = await api({action:'coupon', ...authBody(), code}); payCoupon = d; payCouponErr = ''; }
+    catch (e) { payCoupon = null; payCouponErr = e.message; }
+    render();
   });
   // awards
   $('app').querySelectorAll('.awForm').forEach(f => f.onsubmit = e => {
@@ -1654,7 +1949,7 @@ function bind(){
   // admin payments
   const settle = (id, ok) => {
     const x = DB.payments.find(y => y.id === id), p = DB.players.find(y => y.id === x.pid);
-    if (ok) { x.status = 'مؤكد'; x.by = 'مدير النادي'; x.d = x.d || todayKey(); markPaid(p, x); receiptNotif(x); payMsgAdmin = `تم تأكيد ${sar(x.amount)} من ${esc(p.n)}، ووصل الإيصال لولي الأمر.`; }
+    if (ok) { x.status = 'مؤكد'; x.by = actor(); x.d = x.d || todayKey(); markPaid(p, x); receiptNotif(x); payMsgAdmin = `تم تأكيد ${sar(x.amount)} من ${esc(p.n)}، ووصل الإيصال لولي الأمر.`; }
     else { x.status = 'مرفوض'; p.notifs.unshift({c:'var(--bad)', i:'!', t:`ما قدرنا نأكد التحويل (${sar(x.amount)}). تأكد من الإيصال أو تواصل مع الفرع.`, w:'الآن'}); payMsgAdmin = `تم رفض التحويل، ووصل إشعار لولي أمر ${esc(p.n)}.`; }
     render(); window.scrollTo(0,0);
   };
@@ -1664,28 +1959,32 @@ function bind(){
   const recCalc = () => {
     if (!$('recForm')) return null;
     const so = subOf($('recSub').value, true), extras = [...$('app').querySelectorAll('.recItem:checked')].map(c => c.value);
-    const auto = (so?.price || 0) + extras.reduce((a,k) => a + price(k), 0);
+    const cp = localCoupon($('recCpn').value), q = quote(pn($('recP').value), so, cp.c);
+    $('recDisc').innerHTML = cp.err ? `<span style="color:var(--bad)">${esc(cp.err)}</span>` : [q.sib ? `خصم الإخوان ${sar(q.sib)}` : '', q.cpn ? `كوبون ${esc(q.code)}: ${sar(q.cpn)}` : ''].filter(Boolean).join(' · ');
+    const auto = q.net + extras.reduce((a,k) => a + price(k), 0);
     if (!recDueEdited) $('recDueIn').value = auto || '';
     const due = Math.round(Number($('recDueIn').value) || 0);
     $('recDueHint').textContent = recDueEdited && due !== auto ? `السعر المعتاد ${sar(auto)}` : 'تقدر تغيّره لهذا اللاعب';
     const paidRaw = $('recPaid').value.trim(), paid = paidRaw === '' ? due : Math.round(Number(paidRaw));
     $('recRest').textContent = paidRaw !== '' && paid < due && paid > 0 ? `الباقي عليه ${sar(due - paid)}، ويتسجل عليه.` : '';
-    return {so, extras, due, paid, paidRaw};
+    return {so, extras, due, paid, paidRaw, disc: recDueEdited ? undefined : discOf(q), cpnErr: cp.err};
   };
   recDueEdited = false; recCalc();
-  ['recSub','recPaid'].forEach(id => on(id, 'input', recCalc));
+  ['recSub','recPaid','recP','recCpn'].forEach(id => on(id, 'input', recCalc));
+  on('recP','change', recCalc);
   on('recDueIn', 'input', () => { recDueEdited = true; recCalc(); });
   $('app').querySelectorAll('.recItem').forEach(c => c.addEventListener('change', recCalc));
   on('recForm','submit', e => {
     e.preventDefault();
     const r = recCalc(), err = m => { $('recErr').textContent = m; $('recErr').hidden = false; };
+    if (r.cpnErr) return err(r.cpnErr);
     if (!r.due) return err('اكتب المبلغ المطلوب.');
     if (!(r.paid > 0)) return err('اكتب المبلغ المدفوع.');
     if (r.paid > r.due) return err(`المبلغ المدفوع أكثر من المطلوب (${sar(r.due)}).`);
     const names = {uniform:'بدلة', socks:'شراريب'};
     const p = DB.players.find(x => x.id === $('recP').value);
     const pay = {id: uid(), pid:p.id, items:[...(r.so ? [r.so.l] : []), ...r.extras.map(k => names[k])].concat(r.so || r.extras.length ? [] : ['دفعة']), amount:r.paid, due:r.due, rest:r.due - r.paid,
-      months: r.so ? r.so.months : 0, method:$('recM').value, status:'مؤكد', by:'مدير النادي', w:'الآن', d:todayKey()};
+      months: r.so ? r.so.months : 0, method:$('recM').value, status:'مؤكد', by:actor(), w:'الآن', d:todayKey(), ...(r.disc ? {disc:r.disc} : {})};
     DB.payments.unshift(pay); markPaid(p, pay); receiptNotif(pay);
     if (pay.rest > 0) p.notifs.unshift({c:'var(--warn)', i:'!', t:`باقي عليكم ${sar(pay.rest)} من دفعة #${ar(pay.id)}. تقدرون تكملونها في الفرع.`, w:'الآن'});
     payMsgAdmin = `تم تسجيل ${sar(pay.amount)} (${pay.method}) لـ ${esc(p.n)}${pay.rest > 0 ? ` · الباقي ${sar(pay.rest)}` : ''}، ووصل الإيصال لولي الأمر.`;
@@ -1697,7 +1996,7 @@ function bind(){
     const x = DB.payments.find(y => String(y.id) === f.dataset.id), p = pn(x.pid), amt = Math.round(Number(f.elements.amt.value));
     if (!(amt > 0) || amt > x.rest) { alertBox(`المبلغ لازم يكون بين ١ و ${ar(x.rest)}.`); return; }
     x.rest -= amt;
-    const pay = {id: uid(), pid:p.id, items:[`استكمال دفعة #${x.id}`], amount:amt, due:amt, rest:0, months:0, of:x.id, method:f.elements.m.value, status:'مؤكد', by:'مدير النادي', w:'الآن', d:todayKey()};
+    const pay = {id: uid(), pid:p.id, items:[`استكمال دفعة #${x.id}`], amount:amt, due:amt, rest:0, months:0, of:x.id, method:f.elements.m.value, status:'مؤكد', by:actor(), w:'الآن', d:todayKey()};
     DB.payments.unshift(pay); refreshSub(p); receiptNotif(pay);
     payMsgAdmin = `تم تسجيل ${sar(amt)} من ${esc(p.n)}${x.rest ? ` · باقي ${sar(x.rest)}` : ' · اكتمل المبلغ'}.`;
     restOpen = null; render(); window.scrollTo(0,0);
@@ -1705,7 +2004,7 @@ function bind(){
   on('priceForm','submit', e => {
     e.preventDefault();
     const np = {...(DB.prices || {})};
-    for (const k of ['renew','new','uniform','socks']) { const v = Math.round(Number($('pr-' + k).value)); if (!(v >= 0)) { alertBox('اكتب أسعار صحيحة.'); return; } np[k] = v; }
+    for (const k of ['renew','new','uniform','socks','m3','m6','m12','sib']) { const v = Math.round(Number($('pr-' + k).value || 0)); if (!(v >= 0) || (k === 'sib' && v > 100)) { alertBox('اكتب أسعار صحيحة.'); return; } np[k] = v; }
     DB.prices = np; priceMsg = 'تم حفظ الأسعار.'; render();
   });
   on('offerForm','submit', e => {
@@ -1718,6 +2017,71 @@ function bind(){
   });
   $('app').querySelectorAll('[data-offer-on]').forEach(c => c.onchange = () => { DB.offers = DB.offers.map(o => o.id === c.dataset.offerOn ? {...o, active:c.checked} : o); render(); });
   $('app').querySelectorAll('[data-offer-del]').forEach(b => b.onclick = () => { if (!confirm('حذف العرض؟ الدفعات القديمة ما تتأثر.')) return; DB.offers = DB.offers.filter(o => o.id !== b.dataset.offerDel); render(); });
+  // freeze
+  on('frzForm','submit', e => {
+    e.preventDefault();
+    const p = DB.players.find(x => x.id === $('frzP').value), days = Number($('frzD').value), reason = $('frzR').value.trim().slice(0, 60);
+    if (!p || !p.sub?.end || p.sub.end < todayKey()) { alertBox('الاشتراك منتهي، ما يتجمد.'); return; }
+    const from = todayKey(), to = addDays(from, days), end = addDays(p.sub.end, days);
+    p.sub = {...p.sub, end, until: arDate(end), freeze:{from, to, days, reason}, st:'frz', label:'مجمّد حتى ' + arDate(to)};
+    p.notifs.unshift({c:'#2f8fd8', i:'❄', t:`تم تجميد اشتراك ${firstName(p.n)} ${ar(days)} يوم${reason ? ' (' + reason + ')' : ''}. صار ينتهي ${arDate(end)}.`, w:'الآن'});
+    p.history.push({t:`تجميد الاشتراك ${ar(days)} يوم${reason ? ' · ' + reason : ''}`, w:arDate(from)});
+    frzMsg = `تم تجميد اشتراك ${esc(p.n)} حتى ${arDate(to)}، ووصل إشعار لولي الأمر.`; render();
+  });
+  $('app').querySelectorAll('[data-unfreeze]').forEach(b => b.onclick = () => {
+    const p = DB.players.find(x => x.id === b.dataset.unfreeze); if (!p?.sub?.freeze) return;
+    const left = Math.max(0, daysBetween(todayKey(), p.sub.freeze.to)), end = addDays(p.sub.end, -left);
+    const sb = {...p.sub, end, until: arDate(end)}; delete sb.freeze; p.sub = sb; refreshSub(p);
+    p.notifs.unshift({c:'#2f8fd8', i:'❄', t:`انتهى تجميد اشتراك ${firstName(p.n)}، والاشتراك ينتهي ${arDate(end)}.`, w:'الآن'});
+    p.history.push({t:'إلغاء تجميد الاشتراك', w:arDate(todayKey())});
+    frzMsg = `تم إلغاء تجميد ${esc(p.n)}. رجعنا ${ar(left)} يوم ما استخدمها.`; render();
+  });
+  // coupons
+  on('cpnForm','submit', e => {
+    e.preventDefault();
+    const code = $('cp-code').value.trim().toUpperCase(), type = $('cp-type').value, val = Math.round(Number($('cp-val').value)), max = Math.round(Number($('cp-max').value)) || 0, until = $('cp-until').value;
+    const bad = !/^[A-Z0-9]{3,16}$/.test(code) ? 'الكود من ٣ إلى ١٦ حرف إنجليزي أو رقم.' : (DB.coupons || []).some(c => c.code === code) ? 'الكود موجود من قبل.' : !(val > 0) || (type === 'pct' && val > 100) ? 'اكتب قيمة خصم صحيحة.' : '';
+    if (bad) { $('cpnErr').textContent = bad; $('cpnErr').hidden = false; return; }
+    DB.coupons = [...(DB.coupons || []), {id:'k' + Date.now(), code, ...(type === 'pct' ? {pct:val} : {amt:val}), ...(max ? {max} : {}), ...(until ? {until} : {}), active:true}];
+    cpnMsg = `تمت إضافة الكوبون ${esc(code)}.`; render();
+  });
+  $('app').querySelectorAll('[data-cpn-on]').forEach(c => c.onchange = () => { DB.coupons = DB.coupons.map(x => x.id === c.dataset.cpnOn ? {...x, active:c.checked} : x); render(); });
+  $('app').querySelectorAll('[data-cpn-del]').forEach(b => b.onclick = () => { if (!confirm('حذف الكوبون؟ الدفعات اللي استخدمته ما تتأثر.')) return; DB.coupons = DB.coupons.filter(x => x.id !== b.dataset.cpnDel); render(); });
+  // accountants
+  on('accForm','submit', async e => {
+    e.preventDefault();
+    const n = $('ac-n').value.trim(), ph = toLatin($('ac-p').value);
+    const bad = !n ? 'اكتب اسم المحاسب.' : !/^05\d{8}$/.test(ph) ? 'اكتب رقم جوال صحيح يبدأ بـ 05.' : (DB.accountants || []).some(a => a.phone === ph) ? 'الرقم مضاف من قبل.' : ph === '0500000999' ? 'هذا رقم الإدارة.' : '';
+    if (bad) { $('accErr').textContent = bad; $('accErr').hidden = false; return; }
+    DB.accountants = [...(DB.accountants || []), {id:'ac' + Date.now(), n, phone:ph}];
+    accMsg = `تمت إضافة ${esc(n)}.`; render();
+    if (!DEMO_PHONES.has(ph)) issuePins([{phone:ph, label:'المحاسب ' + n}]);
+  });
+  $('app').querySelectorAll('[data-acc-del]').forEach(b => b.onclick = () => { if (!confirm('حذف المحاسب؟ ما يقدر يدخل بعدها.')) return; DB.accountants = DB.accountants.filter(a => a.id !== b.dataset.accDel); accMsg = 'تم حذف المحاسب.'; render(); });
+  // audit
+  $('app').querySelectorAll('[data-aud]').forEach(b => b.onclick = () => { auditFilter = b.dataset.aud; auditMore = false; softRender(); });
+  on('audMore','click', () => { auditMore = !auditMore; softRender(); });
+  // backup, restore, export
+  on('xlsExport','click', exportXlsx);
+  on('bkDown','click', async () => {
+    try { await syncNow(); const d = await api({action:'backup', ...authBody()}); downloadJson(d, `taawoun-backup-${todayKey()}.json`); backupMsg = 'تم تنزيل النسخة. احفظها في مكان آمن، فيها بيانات الأطفال.'; }
+    catch (err) { backupMsg = esc(err.message); }
+    softRender();
+  });
+  on('bkFile','change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { const b = JSON.parse(await f.text()); if (b?.app !== 'taawoun' || !b.data?.players || !b.data?.payments) throw 0; restoreFile = b; backupMsg = ''; }
+    catch { restoreFile = null; backupMsg = 'هذا الملف مو نسخة احتياطية من التطبيق.'; }
+    softRender();
+  });
+  on('bkNo','click', () => { restoreFile = null; softRender(); });
+  on('bkYes','click', async () => {
+    $('bkYes').disabled = true;
+    try { await syncNow(); const d = await api({action:'restore', ...authBody(), backup:restoreFile}); applyState(d.state, d.etag); backupMsg = 'تم استرجاع النسخة لكل المستخدمين.'; }
+    catch (err) { backupMsg = esc(err.message); }
+    restoreFile = null; softRender();
+  });
+  $('app').querySelectorAll('.fx[data-tab]').forEach(el => el.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go('fin'); } });
 
   // coach
   on('attList','click', e => { const b = e.target.closest('button[data-p]'); if (!b) return; attState[b.dataset.p] = b.dataset.v; render(); });

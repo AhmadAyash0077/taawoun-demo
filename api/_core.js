@@ -12,6 +12,8 @@ export function rolesFor(db, phone) {
   const coach = db.coaches.find((c) => c.phone === phone);
   if (coach) roles.push({ type: 'coach', id: coach.id, phone });
   if (db.parents[phone]) roles.push({ type: 'parent', phone });
+  const acc = (db.accountants || []).find((a) => a.phone === phone);
+  if (acc) roles.push({ type: 'accountant', id: acc.id, phone });
   if (phone === ADMIN_PHONE) roles.push({ type: 'admin', phone });
   return roles;
 }
@@ -71,8 +73,24 @@ function playerStub(db, p) {
     att: '', skills: {}, note: '', sub: {}, notifs: [], history: [] };
 }
 
+// the accountant works on money only: no attendance, ratings, notes, messages or parents' phones
+function playerFinance(p) {
+  return { id: p.id, n: p.n, cat: p.cat, b: p.b, coach: p.coach, parent: p.parent ? 'f' + crypto.createHash('sha256').update('fam:' + p.parent).digest('hex').slice(0, 10) : null,
+    att: '', skills: {}, note: '', sub: clone(p.sub || {}), notifs: [], history: [], since: p.since };
+}
+
 export function viewFor(db, who) {
-  if (who.type === 'admin') { const all = clone(db); delete all.accounts; return all; }
+  if (who.type === 'admin') {
+    const all = clone(db); delete all.accounts;
+    all.audit = (db.audit || []).slice(0, 200); // the full log is in the backup file
+    return all;
+  }
+  if (who.type === 'accountant') {
+    return { week: db.week, month: db.month, prices: clone(db.prices), offers: clone(db.offers || []), coupons: clone(db.coupons || []),
+      support: null, coaches: db.coaches.map(coachPublic), players: db.players.map(playerFinance), parents: {}, threads: {},
+      tickets: [], payments: clone(db.payments), events: [], awards: [], pending: [], coachLog: {},
+      accountants: (db.accountants || []).filter((a) => a.id === who.id).map(clone) };
+  }
   const base = { week: db.week, month: db.month, prices: db.prices, support: null,
     coaches: db.coaches.map(coachPublic), players: [], parents: {}, threads: {},
     tickets: [], payments: [], events: [], awards: [], pending: [], coachLog: {}, offers: clone(db.offers || []) };
@@ -156,7 +174,7 @@ function mergeRecord(server, before, after, allowed) {
 
 const keyOfItem = (coll, item) => (COLL_MAP.includes(coll) ? null : item.id);
 
-const SINGLE = ['support', 'prices', 'offers']; // admin-only settings, replaced whole
+const SINGLE = ['support', 'prices', 'offers', 'coupons', 'accountants']; // admin-only settings, replaced whole
 function getItem(db, coll, key) {
   if (SINGLE.includes(coll)) return db[coll];
   if (COLL_MAP.includes(coll)) return db[coll][key];
@@ -182,6 +200,12 @@ function rule(db, who, coll, key, server, after) {
   };
   if (who.type === 'guest') {
     if (coll === 'pending' && create && !del) return 'create';
+    deny();
+  }
+  if (who.type === 'accountant') {
+    // payments in full; on a player only the subscription, receipts and the history line
+    if (coll === 'payments') { if (del) deny(); return create ? 'create' : null; }
+    if (coll === 'players' && !create && !del) return new Set(['sub', 'notifs', 'history']);
     deny();
   }
   switch (coll) {
@@ -234,7 +258,8 @@ export function applyChanges(db, who, changes) {
     if (SINGLE.includes(coll)) {
       if (who.type !== 'admin') throw httpError(403, 'هذي للإدارة بس.');
       if (coll === 'prices' && (!after || typeof after !== 'object' || Array.isArray(after))) throw httpError(400, 'طلب غير صحيح.');
-      if (coll === 'offers' && !Array.isArray(after)) throw httpError(400, 'طلب غير صحيح.');
+      if ((coll === 'offers' || coll === 'coupons' || coll === 'accountants') && !Array.isArray(after)) throw httpError(400, 'طلب غير صحيح.');
+      if (coll === 'accountants' && after.some((a) => !a || !/^05\d{8}$/.test(String(a.phone)) || !String(a.n || '').trim())) throw httpError(400, 'بيانات المحاسب غير صحيحة.');
       putItem(next, coll, key, clone(after));
       continue;
     }
@@ -246,12 +271,24 @@ export function applyChanges(db, who, changes) {
       if (coll === 'tickets') { if (who.type === 'parent') item.phone = who.phone; if (who.type === 'coach') item.coachId = who.id; }
       if (coll === 'events' && who.type === 'parent') throw httpError(403, 'غير مسموح.');
       if (coll === 'pending') { item.w = 'الآن'; if (JSON.stringify(item).length > 2000) throw httpError(413, 'طلب كبير.'); }
+      if (coll === 'payments') {
+        if (item.disc && item.disc.code) {
+          const c = couponState(next, item.disc.code);
+          if (!c.ok) throw httpError(400, c.why);
+          const sub = Number(item.disc.base) || 0, cap = c.coupon.pct ? Math.round(sub * c.coupon.pct / 100) : Math.min(sub, Number(c.coupon.amt) || 0);
+          if ((Number(item.disc.cpn) || 0) > cap) throw httpError(400, 'خصم الكوبون أكبر من المسموح.');
+          item.disc.code = c.coupon.code;
+        }
+        if (who.type === 'accountant') item.by = 'المحاسب: ' + ((next.accountants || []).find((a) => a.id === who.id)?.n || '');
+      }
       putItem(next, coll, key, item);
     } else if (after === null) {
       if (r !== null && r !== 'delete') throw httpError(403, 'الحذف غير مسموح.');
       putItem(next, coll, key, null);
-    } else if (r === null && who.type === 'admin') {
-      putItem(next, coll, key, before ? mergeRecord(server, before, after, null) : clone(after));
+    } else if (r === null && (who.type === 'admin' || who.type === 'accountant')) {
+      const merged = before ? mergeRecord(server, before, after, null) : clone(after);
+      if (coll === 'payments' && who.type === 'accountant' && merged.status !== server.status) merged.by = 'المحاسب: ' + ((next.accountants || []).find((a) => a.id === who.id)?.n || '');
+      putItem(next, coll, key, merged);
     } else {
       putItem(next, coll, key, mergeRecord(server, before, after, r instanceof Set ? r : null));
     }
@@ -283,4 +320,89 @@ export function clockCoach(db, who, kind, now) {
   }
   if (log.length > 400) log.splice(0, log.length - 400);
   return next;
+}
+
+// ---------- coupons ----------
+export function couponState(db, code) {
+  const k = String(code || '').trim().toUpperCase();
+  if (!k || k.length > 24) return { ok: false, why: 'اكتب كود الخصم.' };
+  const c = (db.coupons || []).find((x) => String(x.code).toUpperCase() === k);
+  if (!c || !c.active) return { ok: false, why: 'كود الخصم غير صحيح أو موقوف.' };
+  if (c.until && c.until < riyadhNow().d) return { ok: false, why: 'كود الخصم منتهي.' };
+  const used = (db.payments || []).filter((x) => x.disc && String(x.disc.code || '').toUpperCase() === k && x.status !== 'مرفوض').length;
+  if (c.max && used >= Number(c.max)) return { ok: false, why: 'كود الخصم استُخدم بالكامل.' };
+  return { ok: true, coupon: c, used };
+}
+
+// ---------- audit log: written by the server only, nobody can edit it from a page ----------
+const COLL_AR = { players: 'لاعب', coaches: 'مدرب', payments: 'دفعة', events: 'فعالية', awards: 'جائزة', tickets: 'بلاغ',
+  pending: 'طلب تسجيل', parents: 'ولي أمر', threads: 'محادثة', support: 'وصول الدعم الفني', prices: 'الأسعار والباقات',
+  offers: 'العروض', coupons: 'كوبونات الخصم', accountants: 'المحاسبين' };
+function actorOf(db, who) {
+  if (who.type === 'admin') return 'مدير النادي';
+  if (who.type === 'coach') return 'المدرب ' + (db.coaches.find((c) => c.id === who.id)?.n || '');
+  if (who.type === 'accountant') return 'المحاسب ' + ((db.accountants || []).find((a) => a.id === who.id)?.n || '');
+  if (who.type === 'parent') return 'ولي الأمر ' + (db.parents[who.phone]?.n || '');
+  return 'زائر';
+}
+function stamp() { const n = riyadhNow(); return { d: n.d, t: n.t }; }
+export function auditNote(db, who, op, text) {
+  db.audit = [{ id: crypto.randomBytes(5).toString('hex'), ...stamp(), who: actorOf(db, who), r: who.type, op, txt: text }, ...(db.audit || [])].slice(0, 1000);
+}
+function labelOf(db, coll, key, rec) {
+  if (coll === 'players') return rec?.n || '';
+  if (coll === 'payments') { const p = db.players.find((x) => x.id === rec?.pid); return '#' + key + (p ? ' · ' + p.n : '') + (rec?.amount ? ' · ' + rec.amount + ' ريال' : ''); }
+  if (coll === 'coaches') return rec?.n || '';
+  if (coll === 'events') return rec?.t || rec?.n || '';
+  if (coll === 'pending') return rec?.n || '';
+  if (coll === 'threads') { const p = db.players.find((x) => x.id === key); return p ? p.n : ''; }
+  return '';
+}
+const FIELD_AR = { sub: 'الاشتراك', att: 'الحضور', skills: 'التقييم', note: 'ملاحظة المدرب', notifs: 'إشعار', history: 'السجل', coach: 'المدرب',
+  status: 'الحالة', amount: 'المبلغ', rest: 'الباقي', consent: 'الموافقة', honor: 'لوحة الشرف', inbox: 'تنبيه', msgs: 'رسالة', rsvp: 'تأكيد حضور',
+  b: 'الفرع', cat: 'الفئة', n: 'الاسم', phone: 'الجوال', parent: 'ولي الأمر', squad: 'القائمة', replies: 'رد',
+  renew: 'سعر التجديد', new: 'سعر الاشتراك الجديد', uniform: 'سعر الطقم', socks: 'سعر الشراب', m3: 'باقة ٣ شهور', m6: 'باقة ٦ شهور', m12: 'باقة ١٢ شهر', sib: 'خصم الإخوان', on: 'الحالة', until: 'المدة' };
+export function auditFor(before, after, who, changes) {
+  const out = [], s = stamp(), by = actorOf(after, who);
+  for (const ch of changes || []) {
+    const { c: coll, k: key } = ch || {};
+    const was = SINGLE.includes(coll) ? before[coll] : COLL_MAP.includes(coll) ? before[coll]?.[key] : (before[coll] || []).find((x) => x.id === key);
+    const now = SINGLE.includes(coll) ? after[coll] : COLL_MAP.includes(coll) ? after[coll]?.[key] : (after[coll] || []).find((x) => x.id === key);
+    if (same(was, now)) continue;
+    if (SINGLE.includes(coll) && (Array.isArray(was) || Array.isArray(now))) { // a settings list: one line per item that changed
+      const a = new Map((was || []).map((x) => [x.id, x])), b = new Map((now || []).map((x) => [x.id, x]));
+      const name = (x) => coll === 'coupons' ? String(x.code || '') : String(x.n || '');
+      const what = (x) => coll === 'coupons' ? (x.pct ? 'خصم ' + x.pct + '٪' : 'خصم ' + x.amt + ' ريال') + (x.active === false ? ' · موقوف' : '')
+        : coll === 'offers' ? (x.months + ' شهور بـ ' + x.price + ' ريال') + (x.active === false ? ' · موقوف' : '') : '';
+      const row = (op, x, extra) => out.push({ id: crypto.randomBytes(5).toString('hex'), ...s, who: by, r: who.type, op, c: coll, k: String(x.id || ''), n: name(x), f: [], x: extra });
+      for (const [id, x] of b) { const o = a.get(id); if (!o) row('create', x, what(x)); else if (!same(o, x)) row('update', x, what(x)); }
+      for (const [id, o] of a) if (!b.has(id)) row('delete', o, '');
+      continue;
+    }
+    const op = !was ? 'create' : !now ? 'delete' : 'update';
+    let fields = [];
+    if (op === 'update' && was && now && typeof was === 'object' && !Array.isArray(was)) {
+      fields = [...new Set([...Object.keys(was), ...Object.keys(now)])].filter((f) => !same(was[f], now[f]));
+      if (coll === 'threads' && fields.every((f) => f === 'unread')) continue; // reading a message is not an operation
+    }
+    let extra = '';
+    if (coll === 'payments' && op === 'update' && was?.status !== now?.status) extra = 'الحالة: ' + (was?.status || '') + ' ← ' + (now?.status || '');
+    if (coll === 'players' && fields.includes('sub') && now?.sub?.freeze && !was?.sub?.freeze) extra = 'تجميد الاشتراك';
+    if (coll === 'players' && fields.includes('sub') && was?.sub?.freeze && !now?.sub?.freeze) extra = 'إلغاء التجميد';
+    out.push({ id: crypto.randomBytes(5).toString('hex'), ...s, who: by, r: who.type, op, c: coll, k: String(key ?? ''),
+      n: labelOf(after, coll, key, now || was), f: fields.slice(0, 6).map((f) => FIELD_AR[f] || f), x: extra });
+  }
+  return out.slice(0, 60);
+}
+
+// ---------- restore: only a backup made by this app, with the shape the app expects ----------
+export function validateRestore(b) {
+  const bad = () => { throw httpError(400, 'هذا الملف مو نسخة احتياطية صالحة من التطبيق.'); };
+  if (!b || b.app !== 'taawoun' || b.v !== 1 || !b.data || typeof b.data !== 'object') bad();
+  const d = clone(b.data);
+  for (const k of COLL_ARRAY) if (!Array.isArray(d[k])) bad();
+  for (const k of COLL_MAP) if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) bad();
+  if (JSON.stringify(d).length > 4e6) throw httpError(413, 'الملف كبير.');
+  delete d.accounts; delete d.audit;
+  return d;
 }

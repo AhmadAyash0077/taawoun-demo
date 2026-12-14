@@ -1,11 +1,14 @@
 // Single endpoint for the shared demo: login, read my view, save my changes, reset.
-import { rolesFor, resolveIdentity, httpError, signToken, readToken, encrypt, decrypt, viewFor, applyChanges, clockCoach } from './_core.js';
+import { rolesFor, resolveIdentity, httpError, signToken, readToken, encrypt, decrypt, viewFor, applyChanges, clockCoach, auditFor, auditNote, couponState, validateRestore } from './_core.js';
 import seed from './_seed.js';
 import crypto from 'node:crypto';
 
 const pinHash = (phone, pin) => crypto.createHmac('sha256', SECRET).update(phone + ':' + pin).digest('hex');
 
-const PATH = 'taawoun/state.bin';
+// Production keeps the club's data; every other build (preview links, local) gets its own copy,
+// so testing a new version never touches what the club is using.
+const ENV = process.env.VERCEL_ENV || 'local';
+const PATH = ENV === 'production' ? 'taawoun/state.bin' : 'taawoun/state-' + ENV + '.bin';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const backoff = (n) => sleep(Math.min(200 * 2 ** n, 2000) + Math.floor(Math.random() * 150));
 const SECRET = process.env.APP_SECRET || '';
@@ -111,7 +114,7 @@ export default async function handler(req, res) {
       const cur = await load(s);
       const who = resolveIdentity(cur.db, phone, body.role);
       if (body.etag && body.etag === cur.etag && body.sameRole) return res.status(200).json({ unchanged: true, etag: cur.etag });
-      return res.status(200).json({ state: viewFor(cur.db, who), etag: cur.etag, roles: phone ? rolesFor(cur.db, phone) : [] });
+      return res.status(200).json({ state: viewFor(cur.db, who), etag: cur.etag, roles: phone ? rolesFor(cur.db, phone) : [], env: ENV === 'production' ? 'production' : 'test' });
     }
 
     if (action === 'issuePin') {
@@ -126,6 +129,7 @@ export default async function handler(req, res) {
         const pin = String(crypto.randomInt(100000, 1000000));
         const next = JSON.parse(JSON.stringify(cur.db));
         next.accounts = { ...(next.accounts || {}), [target]: pinHash(target, pin) };
+        auditNote(next, who, 'pin', 'إصدار رمز دخول للرقم ' + '•••••' + target.slice(-4));
         try {
           const etag = await s.write(next, cur.etag);
           cache = { etag, db: next };
@@ -140,6 +144,7 @@ export default async function handler(req, res) {
         const cur = await load(s);
         const who = resolveIdentity(cur.db, phone, body.role);
         const next = clockCoach(cur.db, who, body.kind);
+        auditNote(next, who, 'clock', body.kind === 'in' ? 'تسجيل حضور مدرب' : 'تسجيل انصراف مدرب');
         try {
           const etag = await s.write(next, cur.etag);
           cache = { etag, db: next };
@@ -157,8 +162,11 @@ export default async function handler(req, res) {
         if (action === 'reset') {
           if (who.type !== 'admin') throw httpError(403, 'إعادة البيانات للإدارة بس.');
           next = JSON.parse(JSON.stringify(seed));
+          next.audit = (cur.db.audit || []).slice(0, 999);
+          auditNote(next, who, 'reset', 'إعادة البيانات التجريبية لأول حالها');
         } else {
           next = applyChanges(cur.db, who, body.changes);
+          next.audit = [...auditFor(cur.db, next, who, body.changes), ...(cur.db.audit || [])].slice(0, 1000);
         }
         try {
           const etag = await s.write(next, cur.etag);
@@ -173,6 +181,42 @@ export default async function handler(req, res) {
       }
       throw httpError(409, 'فيه تعديلات كثيرة بنفس الوقت. حاول مرة ثانية.');
     }
+    if (action === 'coupon') {
+      // a family checks a discount code; only the result comes back, never the list of codes
+      const cur = await load(s);
+      const who = resolveIdentity(cur.db, phone, body.role);
+      if (who.type === 'guest') throw httpError(401, 'سجّل دخول أول.');
+      slowDown('coupon:' + (phone || ''));
+      const c = couponState(cur.db, body.code);
+      if (!c.ok) throw httpError(400, c.why);
+      return res.status(200).json({ code: c.coupon.code, pct: c.coupon.pct || 0, amt: c.coupon.amt || 0 });
+    }
+
+    if (action === 'backup') {
+      const cur = await load(s);
+      const who = resolveIdentity(cur.db, phone, body.role);
+      if (who.type !== 'admin') throw httpError(403, 'النسخة الاحتياطية للإدارة بس.');
+      const data = JSON.parse(JSON.stringify(cur.db)); delete data.accounts; // login codes never leave the server
+      return res.status(200).json({ app: 'taawoun', v: 1, at: new Date().toISOString(), data });
+    }
+
+    if (action === 'restore') {
+      for (let attempt = 0; attempt < 7; attempt++) {
+        const cur = await load(s);
+        const who = resolveIdentity(cur.db, phone, body.role);
+        if (who.type !== 'admin') throw httpError(403, 'الاسترجاع للإدارة بس.');
+        const data = validateRestore(body.backup);
+        const next = { ...data, accounts: cur.db.accounts || {}, audit: (cur.db.audit || []).slice(0, 999) };
+        auditNote(next, who, 'restore', 'استرجاع نسخة احتياطية بتاريخ ' + String(body.backup.at || '').slice(0, 10));
+        try {
+          const etag = await s.write(next, cur.etag);
+          cache = { etag, db: next };
+          return res.status(200).json({ state: viewFor(next, who), etag });
+        } catch (e) { if (!e.conflict) throw e; cache = null; await backoff(attempt); }
+      }
+      throw httpError(409, 'التخزين مشغول، حاول مرة ثانية بعد ثواني.');
+    }
+
     throw httpError(400, 'طلب غير معروف.');
   } catch (e) {
     const status = e.status || 500;
