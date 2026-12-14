@@ -254,6 +254,51 @@ body.is-test .test-ribbon{display:block}
 .fx-mini b{font-size:20px}
 @media (prefers-reduced-motion:reduce){.fx::after,.fx-dot{animation:none}}
 </style>
+<style>
+/* ---- desktop: the app fills the screen, with a side navigation; phones keep the bottom tab bar ---- */
+.side-brand{display:none}
+@media (min-width:1024px){
+  :root{--side:264px}
+  body{padding-bottom:0;padding-inline-start:var(--side)}
+  .wrap{max-width:1360px;padding-left:36px;padding-right:36px}
+  .top .wrap{padding-block:22px 26px}
+  .top h1{font-size:30px} .top p{font-size:14px}
+  .crest-img{width:64px}
+  main{padding-block:28px 48px}
+  /* screens flow into columns like a dashboard; each card stays whole */
+  section.screen{display:block;columns:2 460px;column-gap:24px}
+  section.screen>*{break-inside:avoid;margin:0 0 24px}
+  section.screen>*:last-child{margin-bottom:0}
+  section.screen>.hero,section.screen>.grid2,section.screen>.fx,section.screen>.rp,section.screen>.row,section.screen>.note{column-span:all}
+  /* a card left alone between two full-width blocks takes the full width too, so no half row stays empty */
+  section.screen>:is(:first-child,.hero+*,.grid2+*,.fx+*,.row+*):has(+:is(.hero,.grid2,.fx,.rp,.note)){column-span:all}
+  section.screen>.grid2{grid-template-columns:repeat(4,1fr);gap:16px}
+  section.screen>.btn{display:flex;width:100%}
+  section.screen:not(:has(>:nth-child(2))){columns:1;max-width:820px;margin-inline:auto}
+  .card{border-radius:20px;padding:20px 22px;transition:box-shadow .25s,transform .25s}
+  .card:hover{box-shadow:0 18px 40px -26px rgba(90,40,10,.35)}
+  .hero{padding:30px 32px} .hero h2{font-size:30px}
+  .fx{padding:24px 26px 20px} .fx-amount b{font-size:58px} .fx-ring{width:132px;height:132px} .fx-bars{height:190px}
+  .ellip{max-width:420px}
+  /* side navigation */
+  nav.tabs{inset:0 0 0 auto;width:var(--side);border-top:0;padding:0;display:flex;flex-direction:column;overflow-y:auto;color:#d9c3a6;
+    background:radial-gradient(130% 60% at 100% 0%,#5a1414 0%,#2a0d0d 40%,#0c0a10 100%);box-shadow:inset 1px 0 0 rgba(255,190,110,.14),-12px 0 40px -20px rgba(0,0,0,.5)}
+  nav.tabs::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.5;background-image:linear-gradient(rgba(255,200,120,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,200,120,.06) 1px,transparent 1px);background-size:24px 24px;mask-image:linear-gradient(180deg,#000,transparent 70%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%)}
+  .side-brand{display:flex;align-items:center;gap:12px;padding:26px 22px 22px;position:relative;z-index:1;border-bottom:1px solid rgba(255,190,110,.12)}
+  .side-brand img{width:46px;height:auto;filter:drop-shadow(0 0 14px rgba(240,138,36,.45))}
+  .side-brand b{display:block;font-family:var(--display);font-weight:400;font-size:20px;color:#fff6e6;line-height:1.2}
+  .side-brand span{display:block;font-size:11px;letter-spacing:.6px;color:#ffcf8a}
+  nav.tabs .wrap{display:flex;flex-direction:column;gap:6px;max-width:none;margin:0;padding:18px 14px;position:relative;z-index:1}
+  nav.tabs button{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 16px;border-radius:14px;font-size:15px;color:#d9c3a6;transition:background .2s,color .2s}
+  nav.tabs button:hover{background:rgba(255,255,255,.06);color:#fff6e6}
+  nav.tabs button[aria-current="page"]{color:#fff6e6;background:linear-gradient(90deg,rgba(240,138,36,.08),rgba(240,138,36,.26));box-shadow:inset 0 0 0 1px rgba(255,190,110,.28),0 8px 24px -12px rgba(240,138,36,.6)}
+  nav.tabs button[aria-current="page"]::after{content:"";position:absolute;inset-inline-start:-14px;top:10px;bottom:10px;width:4px;border-radius:4px;background:linear-gradient(180deg,#ffcf6b,#f08a24);box-shadow:0 0 12px #f08a24}
+  nav.tabs button[aria-current="page"] svg{color:#ffb347;filter:drop-shadow(0 0 6px rgba(255,179,71,.6))}
+  nav.tabs svg{width:22px;height:22px}
+  nav.tabs .badge{position:static;margin-inline-start:auto}
+}
+@media (min-width:1760px){section.screen{columns:3 440px}}
+</style>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
 <body>
@@ -276,7 +321,7 @@ body.is-test .test-ribbon{display:block}
 
 <main class="wrap" id="app"></main>
 
-<nav class="tabs" aria-label="التنقل"><div class="wrap" id="tabs"></div></nav>
+<nav class="tabs" aria-label="التنقل"><div class="side-brand" aria-hidden="true"><img src="icons/icon-180.png" alt=""><div><b>نادي رجال التعاون</b><span>أكاديمية كرة القدم · جدة</span></div></div><div class="wrap" id="tabs"></div></nav>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
