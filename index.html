@@ -832,7 +832,7 @@ function parentPayBlock(k){
   if (!paySheet) return `${balNote}<button class="btn btn-orange" style="margin-top:10px" id="payBtn" type="button">دفع أو تجديد</button>${hist}`;
   const total = payTotal();
   return `${balNote}<div style="margin-top:12px;display:flex;flex-direction:column;gap:12px">
-    <div><strong style="font-size:14px">الاشتراك</strong>${[{k:'', l:'بدون اشتراك', price:0}, ...subOptions(false)].map(o => `<div class="item"><label><input type="radio" name="paySub" data-sub="${o.k}" ${payItems.sub===o.k?'checked':''}>${esc(o.l)}${o.months>1?` <span class="label" style="display:inline">(${ar(o.months)} شهور)</span>`:''}</label><span class="num">${o.k?sar(o.price):''}</span></div>`).join('')}
+    <div><strong style="font-size:14px">الاشتراك</strong>${[{k:'', l:'بدون اشتراك', price:0}, ...subOptions(false)].map(o => `<div class="item"><label><input type="radio" name="paySub" data-sub="${o.k}" ${payItems.sub===o.k?'checked':''}>${esc(o.l)}${o.months>1&&!o.plan?` <span class="label" style="display:inline">(${ar(o.months)} شهور)</span>`:o.plan?` <span class="label" style="display:inline">(الشهر ${sar(Math.round(o.price/o.months))})</span>`:''}</label><span class="num">${o.k?sar(o.price):''}</span></div>`).join('')}
       <strong style="font-size:14px;display:block;margin-top:8px">إضافات</strong>${EXTRAS.map(([key,l]) => `<div class="item"><label><input type="checkbox" data-item="${key}" ${payItems[key]?'checked':''}>${l}${key==='uniform'?' <select id="uSize" class="search" style="width:auto;padding:2px 6px;font-size:12px" aria-label="المقاس"><option>S</option><option selected>M</option><option>L</option><option>XL</option></select>':''}</label><span class="num">${sar(price(key))}</span></div>`).join('')}
       ${discLines(payQuote())}
       <div class="coupon-row"><input id="cpnIn" dir="ltr" placeholder="كود خصم (اختياري)" value="${esc(payCoupon?.code || '')}" aria-label="كود الخصم" autocomplete="off"><button class="btn btn-ghost btn-sm" type="button" id="cpnGo">${payCoupon ? 'إلغاء' : 'تطبيق'}</button></div>
@@ -1232,7 +1232,7 @@ S.payments = () => {
       <p class="label" style="margin:0 0 10px">للي يدفع كاش أو شبكة عند المشرف. يوصل لولي الأمر إيصال إلكتروني فوراً.</p>
       <form id="recForm" novalidate style="gap:10px">
         <div class="field"><label for="recP">اللاعب</label><select id="recP">${DB.players.map(p => `<option value="${p.id}">${esc(p.n)} · ${p.b}</option>`).join('')}</select></div>
-        <div class="field"><label for="recSub">الاشتراك</label><select id="recSub"><option value="">بدون اشتراك</option>${subOptions(true).map(o => `<option value="${o.k}" ${o.k==='renew'?'selected':''}>${esc(o.l)} · ${sar(o.price)}${o.months>1?' · '+ar(o.months)+' شهور':''}</option>`).join('')}</select></div>
+        <div class="field"><label for="recSub">الاشتراك</label><select id="recSub"><option value="">بدون اشتراك</option>${subOptions(true).map(o => `<option value="${o.k}" ${o.k==='renew'?'selected':''}>${esc(o.l)} · ${sar(o.price)}${o.months>1&&!o.plan?' · '+ar(o.months)+' شهور':''}</option>`).join('')}</select></div>
         <div class="field"><label for="recCpn">كود خصم (اختياري)</label><input id="recCpn" dir="ltr" autocomplete="off" placeholder="مثلاً WELCOME"><div class="label" id="recDisc"></div></div>
         <div>${EXTRAS.map(([k,l]) => `<div class="item"><label><input type="checkbox" class="recItem" value="${k}">${l}</label><span class="num">${sar(price(k))}</span></div>`).join('')}
         </div>
